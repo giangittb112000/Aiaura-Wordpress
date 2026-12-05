@@ -28,7 +28,26 @@ Tắt plugin thì giữ cài đặt. Xoá plugin thì xoá luôn API key.
 
 Tác vụ dài: màn hình sản phẩm (sau này) gọi `POST aiaura/v1/skills/{slug}/runs`, nhận mã lần chạy, rồi hỏi `GET aiaura/v1/runs/{id}` cho tới khi xong. Mỗi request tối đa 20 giây.
 
-Cập nhật: filter `aiaura_release_url` sẽ là gốc của service Release. Chưa có service thì plugin không hỏi bản mới.
+Cập nhật: site khách sẽ hỏi GitHub Release, không hỏi domain của AI Aura. Plugin chưa gọi link này.
+
+```
+https://api.github.com/repos/giangittb112000/Aiaura-Wordpress/releases/latest
+```
+
+File zip nằm ở `browser_download_url` của asset `aiaura.zip`.
+
+## Phát hành
+
+Mỗi lần đẩy lên `main`, GitHub Action đóng `aiaura.zip` và để trong artifact của lần chạy. WordPress không đọc artifact.
+
+Khi phát hành cho site khách: tăng `Version` trong `aiaura.php` và hằng số `AIAURA_VERSION` cho trùng nhau, merge vào `main`, rồi gắn tag đúng số đó.
+
+```
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+Tag lệch với `Version` thì Action dừng. Tag đúng thì Action tạo GitHub Release và đính `aiaura.zip`. Trong zip, thư mục gốc là `aiaura`.
 
 ## Chưa có
 

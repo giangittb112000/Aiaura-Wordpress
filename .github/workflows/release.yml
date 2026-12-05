@@ -1,0 +1,71 @@
+name: Package
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check version
+        id: version
+        run: |
+          set -euo pipefail
+          header=$(sed -n 's/^ \* Version:[[:space:]]*//p' aiaura.php | head -n 1)
+          constant=$(sed -n "s/.*AIAURA_VERSION', '\\([^']*\\)'.*/\\1/p" aiaura.php | head -n 1)
+          if [[ -z "$header" || "$header" != "$constant" ]]; then
+            echo "Plugin header version ($header) and AIAURA_VERSION ($constant) must match."
+            exit 1
+          fi
+          echo "version=$header" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="${GITHUB_REF#refs/tags/}"
+            if [[ "$tag" != "v$header" ]]; then
+              echo "Tag $tag must be v$header to match aiaura.php."
+              exit 1
+            fi
+          fi
+
+      - name: Build zip
+        run: |
+          set -euo pipefail
+          root="$(pwd)"
+          stage="$(mktemp -d)"
+          mkdir -p "$stage/aiaura"
+          rsync -a \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude 'CLAUDE.md' \
+            --exclude '.gitignore' \
+            ./ "$stage/aiaura/"
+          (
+            cd "$stage"
+            zip -r "$root/aiaura.zip" aiaura
+          )
+          first=$(unzip -Z1 aiaura.zip | head -n 1)
+          if [[ "$first" != aiaura/* && "$first" != aiaura ]]; then
+            echo "Zip root is '$first', expected aiaura/."
+            exit 1
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aiaura-${{ steps.version.outputs.version }}
+          path: aiaura.zip
+          if-no-files-found: error
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: aiaura.zip
+          generate_release_notes: true
