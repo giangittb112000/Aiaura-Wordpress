@@ -1,0 +1,11 @@
+.aiaura-result {
+	margin-left: 8px;
+}
+
+.aiaura-result.is-ok {
+	color: #007017;
+}
+
+.aiaura-result.is-error {
+	color: #b32d2e;
+}

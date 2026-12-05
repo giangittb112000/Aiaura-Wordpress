@@ -1,12 +1,27 @@
 # AI Aura — WordPress plugin
 
-Service 11 trong `../docs.md`: plugin cài vào site WordPress/WooCommerce của khách, gọi Public API của `../app`. Repo này **chưa có code**. Stack (PHP thuần, build tool, cách đóng gói) chưa chốt: hỏi người dùng trước khi dựng khung.
+Service 11 trong `../docs.md`: plugin cài vào site WordPress/WooCommerce của khách, gọi Public API của `../app`.
+
+## Stack đã chốt
+
+PHP thuần, không bundler, không Composer. PHP 8.1+, WordPress 6.4+. WooCommerce là tuỳ chọn: không có thì plugin vẫn bật, chỉ không hiện ô trên sản phẩm. File chính là `aiaura.php`. Khi đóng gói, thư mục plugin phải tên `aiaura`.
+
+| File | Việc |
+|---|---|
+| `includes/class-settings.php` | Trang **AI Aura**, option `aiaura_settings` |
+| `includes/class-api-client.php` | Gọi Public API (`/api/v1/skills`, `/runs`) |
+| `includes/class-rest.php` | REST nội bộ `aiaura/v1`, key không xuống trình duyệt |
+| `includes/class-product.php` | Meta box sản phẩm WooCommerce |
+| `includes/class-updates.php` | Hook cập nhật WordPress, filter `aiaura_release_url` |
+| `uninstall.php` | Xoá option |
+
+Tác vụ dài đi qua `POST …/skills/{slug}/runs` rồi `GET …/runs/{id}`. Không giữ request chờ skill chạy xong. Timeout mỗi lần gọi tối đa 20 giây (`aiaura_http_timeout`, trần 20).
 
 ## Ranh giới bắt buộc
 
 - Plugin **chỉ** là giao diện và gọi Public API bằng API key do khách dán vào. Không chứa prompt, skill, tên model hay logic AI nào. Repo này coi như public: bất kỳ ai cài plugin đều đọc được mã nguồn.
 - Không gọi thẳng hãng AI hay dịch vụ bên ngoài. Mọi thứ đi qua Public API.
-- API key lưu bằng Options API của WordPress, không in ra HTML hay log, và chỉ người có quyền `manage_options` xem hoặc sửa được.
+- API key lưu bằng Options API của WordPress, không autoload, không in ra HTML hay log, và chỉ người có quyền `manage_options` xem hoặc sửa được.
 - Tác vụ dài (bài SEO) nhận mã job và hỏi trạng thái, hoặc nhận webhook. Không giữ request chờ quá lâu.
 - Cập nhật phiên bản qua service Release (10) của `app/`, theo cơ chế cập nhật chuẩn của WordPress.
 
