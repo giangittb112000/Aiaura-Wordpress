@@ -12,7 +12,7 @@ PHP thuần, không bundler, không Composer. PHP 8.1+, WordPress 6.4+. WooComme
 | `includes/class-api-client.php` | Gọi Public API (`/api/v1/skills`, `/runs`) |
 | `includes/class-rest.php` | REST nội bộ `aiaura/v1`, key không xuống trình duyệt |
 | `includes/class-product.php` | Meta box sản phẩm WooCommerce |
-| `includes/class-updates.php` | Hook cập nhật WordPress. Chưa gọi GitHub |
+| `includes/class-updates.php` | Hỏi `releases/latest` khi WordPress kiểm tra bản cập nhật |
 | `uninstall.php` | Xoá option |
 
 Tác vụ dài đi qua `POST …/skills/{slug}/runs` rồi `GET …/runs/{id}`. Không giữ request chờ skill chạy xong. Timeout mỗi lần gọi tối đa 20 giây (`aiaura_http_timeout`, trần 20).
@@ -23,7 +23,7 @@ Tác vụ dài đi qua `POST …/skills/{slug}/runs` rồi `GET …/runs/{id}`. 
 - Không gọi thẳng hãng AI hay dịch vụ bên ngoài. Mọi thứ đi qua Public API.
 - API key lưu bằng Options API của WordPress, không autoload, không in ra HTML hay log, và chỉ người có quyền `manage_options` xem hoặc sửa được.
 - Tác vụ dài (bài SEO) nhận mã job và hỏi trạng thái, hoặc nhận webhook. Không giữ request chờ quá lâu.
-- Cập nhật phiên bản qua GitHub Release của repo này (`releases/latest`), theo cơ chế cập nhật chuẩn của WordPress. Zip do `.github/workflows/release.yml` đóng khi có tag `vX.Y.Z` trùng `Version` trong `aiaura.php`. Đẩy lên `main` chỉ tạo artifact, không phải bản site khách thấy.
+- Cập nhật phiên bản qua GitHub Release. Header `Update URI` để WordPress gọi `update_plugins_github.com`. URL thật nằm ở `Updates::RELEASE_API`. Zip do `.github/workflows/release.yml` đóng khi có tag `vX.Y.Z` trùng `Version` trong `aiaura.php`. Đẩy lên `main` chỉ tạo artifact, không phải bản site khách thấy.
 
 ## Quy ước WordPress
 

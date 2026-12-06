@@ -7,12 +7,26 @@
 	}
 
 	var result = document.getElementById('aiaura-connection-result');
+	var urlInput = document.getElementById('aiaura-api-base-url');
+	var keyInput = document.getElementById('aiaura-api-key');
+	var clearKey = document.getElementById('aiaura-clear-api-key');
 
 	button.addEventListener('click', function () {
 		button.disabled = true;
 		if (result) {
 			result.textContent = aiauraAdmin.working || '';
 			result.className = 'aiaura-result';
+		}
+
+		var body = {};
+		if (urlInput) {
+			body.api_base_url = urlInput.value;
+		}
+		if (keyInput && keyInput.value) {
+			body.api_key = keyInput.value;
+		}
+		if (clearKey && clearKey.checked) {
+			body.clear_api_key = true;
 		}
 
 		window
@@ -23,6 +37,7 @@
 					'X-WP-Nonce': aiauraAdmin.nonce,
 					'Content-Type': 'application/json',
 				},
+				body: JSON.stringify(body),
 			})
 			.then(function (response) {
 				return response.json().then(function (data) {

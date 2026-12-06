@@ -82,24 +82,87 @@ class Rest {
 	}
 
 	/**
-	 * Calls GET /api/v1/skills with the saved key.
+	 * Calls GET /api/v1/skills to verify the API key.
 	 *
+	 * Accepts optional JSON `api_base_url` and `api_key` to test before saving.
+	 *
+	 * @param WP_REST_Request $request Request.
 	 * @return WP_REST_Response|WP_Error
 	 */
-	public function connection() {
+	public function connection( WP_REST_Request $request ) {
 		if ( ! $this->can_manage() ) {
 			return $this->forbidden();
 		}
 
-		$result = Api_Client::from_settings()->list_skills();
+		$client = $this->client_for_connection( $request );
+		if ( $client instanceof WP_Error ) {
+			return $client;
+		}
+
+		$result = $client->list_skills();
+		if ( ! $result['ok'] ) {
+			return new WP_REST_Response(
+				array(
+					'ok'      => false,
+					'message' => $this->connection_error_message( $result ),
+				),
+				$this->http_status( $result['status'] )
+			);
+		}
+
+		$skills = isset( $result['data']['data'] ) && is_array( $result['data']['data'] ) ? $result['data']['data'] : array();
 
 		return new WP_REST_Response(
 			array(
-				'ok'      => $result['ok'],
-				'message' => $result['ok'] ? __( 'Kết nối được.', 'aiaura' ) : $result['error'],
+				'ok'          => true,
+				'message'     => sprintf(
+					/* translators: %d: number of enabled skills */
+					__( 'Kết nối được. Có %d skill đang bật.', 'aiaura' ),
+					count( $skills )
+				),
+				'skill_count' => count( $skills ),
 			),
-			$result['ok'] ? 200 : $this->http_status( $result['status'] )
+			200
 		);
+	}
+
+	/**
+	 * Saved settings, or a one-off key from the settings form.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return Api_Client|WP_Error
+	 */
+	private function client_for_connection( WP_REST_Request $request ) {
+		$params     = $request->get_json_params();
+		$connection = Settings::resolve_connection( is_array( $params ) ? $params : array(), Settings::saved_connection() );
+		if ( is_wp_error( $connection ) ) {
+			return $connection;
+		}
+
+		if ( '' === $connection['api_key'] ) {
+			return new WP_Error(
+				'aiaura_key',
+				__( 'Hãy dán API key hoặc lưu key trước khi kiểm tra.', 'aiaura' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		return new Api_Client( $connection['api_base_url'], $connection['api_key'] );
+	}
+
+	/**
+	 * @param array{ok: bool, status: int, data: array<mixed>|null, error: string} $result Client result.
+	 */
+	private function connection_error_message( array $result ) {
+		$status = (int) $result['status'];
+		if ( 401 === $status ) {
+			return __( 'API key sai, đã bị thu hồi, hoặc tài khoản bị khoá. Tạo key mới trên aiaura.click.', 'aiaura' );
+		}
+		if ( 0 === $status ) {
+			return $result['error'];
+		}
+
+		return $result['error'];
 	}
 
 	/**

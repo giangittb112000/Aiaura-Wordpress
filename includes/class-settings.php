@@ -7,6 +7,8 @@
 
 namespace AIAura;
 
+use WP_Error;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -60,8 +62,9 @@ class Settings {
 				'type'              => 'array',
 				'sanitize_callback' => array( $this, 'sanitize' ),
 				'default'           => array(
-					'api_base_url' => '',
+					'api_base_url' => Api_Client::default_api_base(),
 					'api_key'      => '',
+					'key_label'    => '',
 				),
 				'show_in_rest'      => false,
 			)
@@ -93,115 +96,129 @@ class Settings {
 
 	/**
 	 * @param mixed $input Raw form payload.
-	 * @return array{api_base_url: string, api_key: string}
+	 * @return array{api_base_url: string, api_key: string, key_label: string}
 	 */
 	public function sanitize( $input ) {
-		$current = get_option( AIAURA_OPTION, array() );
-		if ( ! is_array( $current ) ) {
-			$current = array();
-		}
-		if ( ! is_array( $input ) ) {
-			$input = array();
+		$current    = self::saved_connection();
+		$connection = self::resolve_connection( is_array( $input ) ? $input : array(), $current );
+		if ( is_wp_error( $connection ) ) {
+			add_settings_error( 'aiaura', $connection->get_error_code(), $connection->get_error_message() );
+			return $current;
 		}
 
-		$url = isset( $input['api_base_url'] ) ? esc_url_raw( trim( (string) $input['api_base_url'] ) ) : '';
-		$url = untrailingslashit( $url );
+		return $connection;
+	}
 
-		if ( '' !== $url && ! Api_Client::is_allowed_base_url( $url ) ) {
-			add_settings_error(
-				'aiaura',
+	/**
+	 * Applies the same URL and key rules when saving settings and testing a connection.
+	 *
+	 * @param array<string,mixed>  $input   Submitted settings.
+	 * @param array<string,string> $current Saved settings.
+	 * @return array<string,string>|WP_Error
+	 */
+	public static function resolve_connection( array $input, array $current ) {
+		$base = $current['api_base_url'];
+		if ( array_key_exists( 'api_base_url', $input ) ) {
+			$typed_url = is_string( $input['api_base_url'] ) ? trim( $input['api_base_url'] ) : null;
+			$base      = null === $typed_url ? '' : esc_url_raw( $typed_url );
+			if ( '' === $typed_url ) {
+				$base = Api_Client::default_api_base();
+			}
+		}
+
+		$url = Api_Client::origin( $base );
+		if ( null === $url ) {
+			return new WP_Error(
 				'aiaura_url',
-				__( 'URL phải là địa chỉ gốc dạng https, không kèm đường dẫn. Máy local được dùng http://localhost hoặc http://127.0.0.1.', 'aiaura' )
+				__( 'URL phải là địa chỉ gốc dạng https, không kèm đường dẫn. Máy local được dùng http://localhost hoặc http://127.0.0.1.', 'aiaura' ),
+				array( 'status' => 400 )
 			);
-			$url = isset( $current['api_base_url'] ) ? (string) $current['api_base_url'] : '';
 		}
 
-		$key   = isset( $current['api_key'] ) ? (string) $current['api_key'] : '';
-		$typed = isset( $input['api_key'] ) ? $this->clean_key( (string) $input['api_key'] ) : '';
-
-		if ( null === $typed ) {
-			add_settings_error(
-				'aiaura',
+		$key = Api_Client::normalise_api_key( $input['api_key'] ?? '' );
+		if ( null === $key ) {
+			return new WP_Error(
 				'aiaura_key',
-				__( 'API key không hợp lệ. Key cũ vẫn được giữ.', 'aiaura' )
+				__( 'API key không hợp lệ. Key phải bắt đầu bằng aura_ và dài 45 ký tự.', 'aiaura' ),
+				array( 'status' => 400 )
 			);
-		} elseif ( '' !== $typed ) {
-			$key = $typed;
-		} elseif ( ! empty( $input['clear_api_key'] ) ) {
-			$key = '';
+		}
+		if ( '' === $key && empty( $input['clear_api_key'] ) ) {
+			$key = $current['api_key'];
+			if ( '' !== $key && $url !== Api_Client::origin( $current['api_base_url'] ) ) {
+				return new WP_Error(
+					'aiaura_key_required_for_new_server',
+					__( 'Khi đổi URL, hãy nhập API key của máy chủ mới hoặc chọn xoá key đã lưu.', 'aiaura' ),
+					array( 'status' => 400 )
+				);
+			}
 		}
 
 		return array(
 			'api_base_url' => $url,
 			'api_key'      => $key,
+			'key_label'    => Api_Client::key_label( $key ),
 		);
-	}
-
-	/**
-	 * Strips control characters.
-	 *
-	 * An empty field means "leave the saved key alone", so this returns an empty string.
-	 * Invalid text returns null.
-	 *
-	 * @param string $raw Posted key.
-	 * @return string|null
-	 */
-	private function clean_key( $raw ) {
-		$raw = trim( wp_strip_all_tags( $raw ) );
-		$raw = preg_replace( '/[\x00-\x1F\x7F]/', '', $raw );
-		if ( ! is_string( $raw ) || '' === $raw ) {
-			return '';
-		}
-		if ( strlen( $raw ) > 255 || ! preg_match( '/^[A-Za-z0-9._~+\/=-]+$/', $raw ) ) {
-			return null;
-		}
-
-		return $raw;
 	}
 
 	/**
 	 * Section description.
 	 */
 	public function render_section() {
-		echo '<p>' . esc_html__( 'Dán API key lấy từ trang AI Aura. Key chỉ người quản trị sửa được, và không gửi xuống trình duyệt.', 'aiaura' ) . '</p>';
+		echo '<p>' . esc_html__( 'API key lưu trong database WordPress, chỉ quản trị sửa được, và không gửi xuống trình duyệt của nhân viên.', 'aiaura' ) . '</p>';
 	}
 
 	/**
 	 * URL field.
 	 */
 	public function render_url_field() {
-		$settings = $this->settings();
-		$url      = isset( $settings['api_base_url'] ) ? (string) $settings['api_base_url'] : '';
+		$settings = self::saved_connection();
+		$url      = $settings['api_base_url'];
 
 		printf(
-			'<input type="url" class="regular-text" id="aiaura-api-base-url" name="%1$s[api_base_url]" value="%2$s" placeholder="https://" />',
+			'<input type="url" class="regular-text" id="aiaura-api-base-url" name="%1$s[api_base_url]" value="%2$s" placeholder="%3$s" />',
 			esc_attr( AIAURA_OPTION ),
-			esc_attr( $url )
+			esc_attr( $url ),
+			esc_attr( Api_Client::default_api_base() )
 		);
-		echo '<p class="description">' . esc_html__( 'Địa chỉ gốc của máy chủ, ví dụ https://app.example.com. Không thêm /api.', 'aiaura' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Địa chỉ gốc của AI Aura. Để trống để dùng máy chủ mặc định. Khi đổi máy chủ, hãy nhập key mới hoặc xoá key đã lưu.', 'aiaura' ) . '</p>';
 	}
 
 	/**
 	 * Password field. The saved key is never placed in the value attribute.
 	 */
 	public function render_key_field() {
-		$settings = $this->settings();
-		$stored   = isset( $settings['api_key'] ) && '' !== (string) $settings['api_key'];
+		$settings  = self::saved_connection();
+		$stored    = isset( $settings['api_key'] ) && '' !== (string) $settings['api_key'];
+		$key_label = isset( $settings['key_label'] ) ? (string) $settings['key_label'] : '';
 
 		printf(
-			'<input type="password" class="regular-text" id="aiaura-api-key" name="%1$s[api_key]" value="" autocomplete="off" spellcheck="false" />',
+			'<input type="password" class="regular-text" id="aiaura-api-key" name="%1$s[api_key]" value="" autocomplete="off" spellcheck="false" placeholder="aura_…" />',
 			esc_attr( AIAURA_OPTION )
 		);
 
 		if ( $stored ) {
-			echo '<p class="description">' . esc_html__( 'Đã lưu API key. Để trống nếu giữ nguyên, hoặc nhập key mới để thay.', 'aiaura' ) . '</p>';
+			if ( '' !== $key_label ) {
+				printf(
+					'<p class="description">%s</p>',
+					esc_html(
+						sprintf(
+							/* translators: %s: first characters of the API key, e.g. aura_abc123… */
+							__( 'Đang dùng key %s Để trống ô trên nếu giữ nguyên.', 'aiaura' ),
+							$key_label
+						)
+					)
+				);
+			} else {
+				echo '<p class="description">' . esc_html__( 'Đã lưu API key. Để trống nếu giữ nguyên.', 'aiaura' ) . '</p>';
+			}
 			printf(
-				'<label><input type="checkbox" name="%1$s[clear_api_key]" value="1" /> %2$s</label>',
+				'<label><input type="checkbox" id="aiaura-clear-api-key" name="%1$s[clear_api_key]" value="1" /> %2$s</label>',
 				esc_attr( AIAURA_OPTION ),
 				esc_html__( 'Xoá API key đã lưu', 'aiaura' )
 			);
 		} else {
-			echo '<p class="description">' . esc_html__( 'Chưa lưu API key.', 'aiaura' ) . '</p>';
+			echo '<p class="description">' . esc_html__( 'Chưa lưu API key. Tạo key trên aiaura.click rồi dán vào đây.', 'aiaura' ) . '</p>';
 		}
 	}
 
@@ -216,12 +233,52 @@ class Settings {
 		// Set by options.php after a save. There is no nonce on that redirect.
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_GET['settings-updated'] ) && ! $this->has_save_error() ) {
-			add_settings_error( 'aiaura', 'aiaura_saved', __( 'Đã lưu.', 'aiaura' ), 'updated' );
+			add_settings_error( 'aiaura', 'aiaura_saved', __( 'Đã lưu cài đặt.', 'aiaura' ), 'updated' );
 		}
 
-		echo '<div class="wrap">';
+		$configured = Api_Client::from_settings()->is_configured();
+		$portal     = self::saved_connection()['api_base_url'];
+		$keys_url   = $portal . '/api-keys';
+		$register   = $portal . '/register';
+		$login      = $portal . '/login';
+
+		echo '<div class="wrap aiaura-settings">';
 		echo '<h1>' . esc_html__( 'AI Aura', 'aiaura' ) . '</h1>';
-		echo '<p>' . esc_html__( 'Plugin gửi dữ liệu của site lên AI Aura và nhận kết quả về. Prompt và model không nằm trong plugin.', 'aiaura' ) . '</p>';
+		echo '<p class="aiaura-lead">' . esc_html__( 'Kết nối site WordPress với tài khoản AI Aura. Prompt và skill không nằm trong plugin.', 'aiaura' ) . '</p>';
+
+		$this->render_status( $configured );
+
+		echo '<div class="aiaura-setup card">';
+		echo '<h2 class="aiaura-setup__title">' . esc_html__( 'Lấy API key', 'aiaura' ) . '</h2>';
+		echo '<ol class="aiaura-setup__steps">';
+		echo '<li>';
+		printf(
+			/* translators: 1: register URL, 2: login URL */
+			wp_kses(
+				__( 'Đăng ký tại <a href="%1$s" target="_blank" rel="noopener noreferrer">aiaura.click</a> hoặc <a href="%2$s" target="_blank" rel="noopener noreferrer">đăng nhập</a> nếu đã có tài khoản.', 'aiaura' ),
+				array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) )
+			),
+			esc_url( $register ),
+			esc_url( $login )
+		);
+		echo '</li>';
+		echo '<li>';
+		printf(
+			wp_kses(
+				__( 'Vào trang <a href="%1$s" target="_blank" rel="noopener noreferrer">API key</a>, đặt tên (ví dụ “Shop WooCommerce”) và bấm tạo. Copy key ngay — chỉ hiện một lần.', 'aiaura' ),
+				array( 'a' => array( 'href' => array(), 'target' => array(), 'rel' => array() ) )
+			),
+			esc_url( $keys_url )
+		);
+		echo '</li>';
+		echo '<li>' . esc_html__( 'Dán key vào ô bên dưới, bấm Lưu, rồi Kiểm tra kết nối.', 'aiaura' ) . '</li>';
+		echo '</ol>';
+		printf(
+			'<p><a class="button button-secondary" href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a></p>',
+			esc_url( $keys_url ),
+			esc_html__( 'Mở trang API key trên AI Aura', 'aiaura' )
+		);
+		echo '</div>';
 
 		if ( ! class_exists( 'WooCommerce' ) ) {
 			echo '<p class="description">' . esc_html__( 'Cài WooCommerce để thấy ô AI Aura trên trang sửa sản phẩm.', 'aiaura' ) . '</p>';
@@ -229,15 +286,38 @@ class Settings {
 
 		settings_errors( 'aiaura' );
 
-		echo '<form action="options.php" method="post">';
+		echo '<form action="options.php" method="post" class="aiaura-form">';
 		settings_fields( 'aiaura' );
 		do_settings_sections( 'aiaura' );
 		submit_button( __( 'Lưu', 'aiaura' ) );
-		echo '<p>';
-		echo '<button type="button" class="button" id="aiaura-test-connection">' . esc_html__( 'Kiểm tra kết nối đã lưu', 'aiaura' ) . '</button> ';
-		echo '<span id="aiaura-connection-result" class="aiaura-result" role="status"></span>';
+		echo '<p class="aiaura-test-row">';
+		echo '<button type="button" class="button" id="aiaura-test-connection">' . esc_html__( 'Kiểm tra kết nối', 'aiaura' ) . '</button> ';
+		echo '<span id="aiaura-connection-result" class="aiaura-result" role="status" aria-live="polite"></span>';
 		echo '</p>';
+		echo '<p class="description">' . esc_html__( 'Kiểm tra dùng key trong ô (nếu vừa dán) hoặc key đã lưu sau khi bấm Lưu.', 'aiaura' ) . '</p>';
 		echo '</form>';
+		echo '</div>';
+	}
+
+	/**
+	 * Connection summary at the top of the page.
+	 *
+	 * @param bool $configured Whether URL and key are set.
+	 */
+	private function render_status( $configured ) {
+		echo '<div class="aiaura-status card">';
+		echo '<h2 class="aiaura-status__title">' . esc_html__( 'Trạng thái', 'aiaura' ) . '</h2>';
+
+		if ( $configured ) {
+			echo '<p class="aiaura-status__line aiaura-status__line--ok"><span class="aiaura-dot aiaura-dot--ok"></span> ';
+			echo esc_html__( 'Đã lưu URL và API key. Hãy bấm Kiểm tra kết nối để chắc key còn hoạt động.', 'aiaura' );
+			echo '</p>';
+		} else {
+			echo '<p class="aiaura-status__line aiaura-status__line--warn"><span class="aiaura-dot aiaura-dot--warn"></span> ';
+			echo esc_html__( 'Chưa kết nối. Cần API key từ aiaura.click trước khi chạy skill.', 'aiaura' );
+			echo '</p>';
+		}
+
 		echo '</div>';
 	}
 
@@ -293,10 +373,18 @@ class Settings {
 	}
 
 	/**
-	 * @return array<string,mixed>
+	 * @return array{api_base_url: string, api_key: string, key_label: string}
 	 */
-	private function settings() {
+	public static function saved_connection() {
 		$settings = get_option( AIAURA_OPTION, array() );
-		return is_array( $settings ) ? $settings : array();
+		if ( ! is_array( $settings ) ) {
+			$settings = array();
+		}
+
+		return array(
+			'api_base_url' => Api_Client::resolve_api_base( (string) ( $settings['api_base_url'] ?? '' ) ),
+			'api_key'      => (string) ( $settings['api_key'] ?? '' ),
+			'key_label'    => (string) ( $settings['key_label'] ?? '' ),
+		);
 	}
 }

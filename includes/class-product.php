@@ -62,8 +62,19 @@ class Product {
 			printf(
 				'<p><a href="%1$s">%2$s</a></p>',
 				esc_url( admin_url( 'admin.php?page=aiaura' ) ),
-				esc_html__( 'Mở cài đặt AI Aura', 'aiaura' )
+				esc_html__( 'Kết nối API key', 'aiaura' )
 			);
+			if ( ! Api_Client::from_settings()->is_configured() ) {
+				$settings = get_option( AIAURA_OPTION, array() );
+				$portal   = Api_Client::resolve_api_base(
+					is_array( $settings ) && isset( $settings['api_base_url'] ) ? (string) $settings['api_base_url'] : ''
+				);
+				printf(
+					'<p><a href="%1$s" target="_blank" rel="noopener noreferrer">%2$s</a></p>',
+					esc_url( $portal . '/api-keys' ),
+					esc_html__( 'Tạo API key trên AI Aura', 'aiaura' )
+				);
+			}
 		}
 	}
 }

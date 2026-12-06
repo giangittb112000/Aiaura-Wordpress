@@ -39,7 +39,7 @@ class Api_Client {
 	 * @param string $api_key  Raw bearer token.
 	 */
 	public function __construct( $base_url, $api_key ) {
-		$this->base_url = untrailingslashit( (string) $base_url );
+		$this->base_url = self::origin( $base_url ) ?? '';
 		$this->api_key  = (string) $api_key;
 	}
 
@@ -55,44 +55,121 @@ class Api_Client {
 		$base_url = isset( $settings['api_base_url'] ) ? (string) $settings['api_base_url'] : '';
 		$api_key  = isset( $settings['api_key'] ) ? (string) $settings['api_key'] : '';
 
-		return new self( $base_url, $api_key );
+		return new self( self::resolve_api_base( $base_url ), $api_key );
+	}
+
+	/**
+	 * Production API host. Filter for local development.
+	 */
+	public static function default_api_base() {
+		$base = AIAURA_DEFAULT_API_BASE;
+		$filtered = apply_filters( 'aiaura_default_api_base', $base );
+		return is_string( $filtered ) ? untrailingslashit( $filtered ) : untrailingslashit( $base );
+	}
+
+	/**
+	 * Customer dashboard URL on the same host as the API.
+	 *
+	 * @param string $path Path starting with /.
+	 */
+	public static function dashboard_url( $path ) {
+		$path = '/' . ltrim( (string) $path, '/' );
+		return self::default_api_base() . $path;
+	}
+
+	/**
+	 * Empty stored URL falls back to the production default.
+	 *
+	 * @param string $url Value from settings.
+	 */
+	public static function resolve_api_base( $url ) {
+		$url = untrailingslashit( trim( (string) $url ) );
+		if ( '' === $url ) {
+			return self::default_api_base();
+		}
+
+		return $url;
+	}
+
+	/**
+	 * Validates a key straight from the AI Aura dashboard.
+	 *
+	 * @param string $raw Typed or pasted key.
+	 * @return string|null Normalised key, empty string when blank, null when invalid.
+	 */
+	public static function normalise_api_key( $raw ) {
+		if ( ! is_string( $raw ) ) {
+			return null;
+		}
+		$raw = trim( wp_strip_all_tags( $raw ) );
+		$raw = preg_replace( '/[\x00-\x1F\x7F]/', '', $raw );
+		if ( ! is_string( $raw ) || '' === $raw ) {
+			return '';
+		}
+
+		if ( ! preg_match( '/^aura_[A-Za-z0-9]{40}$/', $raw ) ) {
+			return null;
+		}
+
+		return $raw;
+	}
+
+	/**
+	 * Readable label stored beside the hash in the database (not secret).
+	 *
+	 * @param string $key Full API key.
+	 */
+	public static function key_label( $key ) {
+		$key = (string) $key;
+		if ( strlen( $key ) < 12 ) {
+			return '';
+		}
+
+		return substr( $key, 0, 12 ) . '…';
 	}
 
 	/**
 	 * Whether both URL and key are present and the URL is allowed.
 	 */
 	public function is_configured() {
-		return self::is_allowed_base_url( $this->base_url ) && '' !== $this->api_key;
+		return '' !== $this->base_url && '' !== $this->api_key;
 	}
 
 	/**
-	 * Https everywhere. Http is only for this machine, so local app/ can be used.
+	 * Canonicalizes an HTTPS origin, or an HTTP loopback origin for local use.
 	 *
 	 * @param string $url Origin, no path.
+	 * @return string|null Canonical origin, or null when invalid.
 	 */
-	public static function is_allowed_base_url( $url ) {
+	public static function origin( $url ) {
 		$parts = wp_parse_url( (string) $url );
 		if ( ! is_array( $parts ) || empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
-			return false;
+			return null;
 		}
 
-		if ( ! empty( $parts['user'] ) || ! empty( $parts['pass'] ) || ! empty( $parts['query'] ) || ! empty( $parts['fragment'] ) ) {
-			return false;
+		if ( isset( $parts['user'] ) || isset( $parts['pass'] ) || isset( $parts['query'] ) || isset( $parts['fragment'] ) ) {
+			return null;
 		}
 
 		$path = isset( $parts['path'] ) ? (string) $parts['path'] : '';
 		if ( '' !== $path && '/' !== $path ) {
-			return false;
+			return null;
 		}
 
 		$scheme = strtolower( (string) $parts['scheme'] );
 		$host   = strtolower( (string) $parts['host'] );
 
-		if ( 'https' === $scheme ) {
-			return true;
+		if ( 'https' !== $scheme && ( 'http' !== $scheme || ! in_array( $host, array( 'localhost', '127.0.0.1' ), true ) ) ) {
+			return null;
 		}
 
-		return 'http' === $scheme && in_array( $host, array( 'localhost', '127.0.0.1' ), true );
+		$default_port = 'https' === $scheme ? 443 : 80;
+		$port         = $parts['port'] ?? $default_port;
+		if ( $port < 1 ) {
+			return null;
+		}
+
+		return $scheme . '://' . $host . ( $default_port === $port ? '' : ':' . $port );
 	}
 
 	/**
@@ -158,9 +235,10 @@ class Api_Client {
 		}
 
 		$args = array(
-			'method'  => $method,
-			'timeout' => $this->timeout(),
-			'headers' => array(
+			'method'      => $method,
+			'timeout'     => $this->timeout(),
+			'redirection' => 0,
+			'headers'     => array(
 				'Authorization' => 'Bearer ' . $this->api_key,
 				'Accept'        => 'application/json',
 			),
@@ -181,6 +259,10 @@ class Api_Client {
 		}
 
 		$status = (int) wp_remote_retrieve_response_code( $response );
+		if ( $status >= 300 && $status < 400 ) {
+			return $this->fail( __( 'Máy chủ đang chuyển hướng. Hãy dùng URL đích trong cài đặt AI Aura.', 'aiaura' ), $status );
+		}
+
 		$raw    = (string) wp_remote_retrieve_body( $response );
 		$data   = json_decode( $raw, true );
 

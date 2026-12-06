@@ -42,8 +42,9 @@ final class Plugin {
 			add_option(
 				AIAURA_OPTION,
 				array(
-					'api_base_url' => '',
+					'api_base_url' => Api_Client::default_api_base(),
 					'api_key'      => '',
+					'key_label'    => '',
 				),
 				'',
 				false

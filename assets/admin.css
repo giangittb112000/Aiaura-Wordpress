@@ -1,3 +1,60 @@
+.aiaura-settings .card {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	padding: 1rem 1.25rem;
+	margin: 1rem 0;
+	max-width: 42rem;
+	box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.aiaura-settings .aiaura-lead {
+	max-width: 42rem;
+}
+
+.aiaura-setup__title,
+.aiaura-status__title {
+	margin: 0 0 0.75rem;
+	font-size: 1rem;
+}
+
+.aiaura-setup__steps {
+	margin: 0 0 1rem;
+	padding-left: 1.25rem;
+}
+
+.aiaura-setup__steps li {
+	margin-bottom: 0.5rem;
+}
+
+.aiaura-status__line {
+	margin: 0;
+	display: flex;
+	align-items: flex-start;
+	gap: 0.5rem;
+}
+
+.aiaura-dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	margin-top: 0.45rem;
+	flex-shrink: 0;
+}
+
+.aiaura-dot--ok {
+	background: #00a32a;
+}
+
+.aiaura-dot--warn {
+	background: #dba617;
+}
+
+.aiaura-test-row {
+	margin-top: 0.5rem;
+}
+
 .aiaura-result {
 	margin-left: 8px;
 }

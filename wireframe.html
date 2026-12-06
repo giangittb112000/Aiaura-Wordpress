@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Aura — Wireframe plugin WordPress</title>
+  <style>
+    :root {
+      --bg: #f0f0f1;
+      --panel: #fff;
+      --border: #c3c4c7;
+      --border-light: #dcdcde;
+      --text: #1d2327;
+      --muted: #646970;
+      --accent: #2271b1;
+      --accent-hover: #135e96;
+      --success: #00a32a;
+      --warn: #dba617;
+      --error: #d63638;
+      --wp-sidebar: #1d2327;
+      --wire-dash: #8c8f94;
+      --future: #f6f7f7;
+      --future-border: #72aee6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+  .banner {
+      background: #101517;
+      color: #f0f0f1;
+      padding: 1rem 1.25rem;
+      border-bottom: 3px solid var(--accent);
+    }
+
+    .banner h1 {
+      margin: 0 0 0.25rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .banner p {
+      margin: 0;
+      color: #a7aaad;
+      font-size: 0.875rem;
+      max-width: 52rem;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-top: 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+    }
+
+    .swatch--now { background: var(--panel); }
+    .swatch--future {
+      background: var(--future);
+      border-color: var(--future-border);
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      padding: 0.75rem 1rem;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border-light);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    nav.tabs button {
+      border: 1px solid var(--border-light);
+      background: var(--bg);
+      color: var(--text);
+      padding: 0.4rem 0.75rem;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 0.8125rem;
+    }
+
+    nav.tabs button:hover {
+      border-color: var(--border);
+    }
+
+    nav.tabs button[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    main {
+      padding: 1rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.is-active {
+      display: block;
+    }
+
+    .screen-title {
+      margin: 0 0 0.35rem;
+      font-size: 1.125rem;
+    }
+
+    .screen-note {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      padding: 0.15rem 0.45rem;
+      border-radius: 3px;
+      vertical-align: middle;
+      margin-left: 0.35rem;
+    }
+
+    .badge--now {
+      background: #e7f5e9;
+      color: var(--success);
+    }
+
+    .badge--future {
+      background: #e5f5fa;
+      color: var(--accent);
+      border: 1px dashed var(--future-border);
+    }
+
+    .frame {
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .frame--future {
+      border-color: var(--future-border);
+      border-style: dashed;
+    }
+
+    .frame__chrome {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      background: #2c3338;
+      color: #f0f0f1;
+      font-size: 0.75rem;
+    }
+
+    .frame__dots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .frame__dots i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #50575e;
+      font-style: normal;
+    }
+
+    .frame__url {
+      flex: 1;
+      background: #1d2327;
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      color: #a7aaad;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .wp-shell {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      min-height: 420px;
+    }
+
+    .wp-shell--narrow {
+      grid-template-columns: 1fr;
+    }
+
+    .wp-sidebar {
+      background: var(--wp-sidebar);
+      color: #f0f0f1;
+      padding: 0.75rem 0;
+      font-size: 0.8125rem;
+    }
+
+    .wp-sidebar .item {
+      padding: 0.35rem 0.75rem;
+      color: #c3c4c7;
+    }
+
+    .wp-sidebar .item--active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .wp-content {
+      padding: 1.25rem;
+      background: var(--bg);
+    }
+
+    .wp-content h2 {
+      margin: 0 0 0.5rem;
+      font-size: 1.375rem;
+      font-weight: 400;
+    }
+
+    .wp-content .lead {
+      margin: 0 0 1rem;
+      color: var(--muted);
+      max-width: 36rem;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border-light);
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      margin: 0 0 0.75rem;
+      font-size: 0.9375rem;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 0.5rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+      font-size: 0.8125rem;
+    }
+
+    .field {
+      margin-bottom: 0.75rem;
+    }
+
+    input[type="text"],
+    input[type="url"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      max-width: 28rem;
+      padding: 0.35rem 0.5rem;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font: inherit;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 4rem;
+      resize: vertical;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.35rem 0.75rem;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      background: #f6f7f7;
+      font: inherit;
+      cursor: default;
+      font-size: 0.8125rem;
+    }
+
+    .btn--primary {
+      background: var(--accent);
+      border-color: var(--accent-hover);
+      color: #fff;
+    }
+
+    .btn--link {
+      border: none;
+      background: none;
+      color: var(--accent);
+      padding-left: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      margin-top: 0.75rem;
+    }
+
+    .status-ok { color: var(--success); font-size: 0.8125rem; }
+    .status-err { color: var(--error); font-size: 0.8125rem; }
+
+    .plugin-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.75rem;
+      border: 1px solid var(--border-light);
+      background: var(--panel);
+    }
+
+    .plugin-row strong { font-size: 0.9375rem; }
+
+    .product-layout {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 1rem;
+    }
+
+    @media (max-width: 640px) {
+      .product-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metabox {
+      background: var(--panel);
+      border: 1px solid var(--border-light);
+    }
+
+    .metabox__head {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .metabox__body {
+      padding: 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    .metabox--future .metabox__body {
+      background: var(--future);
+    }
+
+    .editor-placeholder {
+      border: 1px dashed var(--wire-dash);
+      min-height: 120px;
+      padding: 0.75rem;
+      color: var(--muted);
+      font-size: 0.8125rem;
+      background: #fafafa;
+    }
+
+    .progress {
+      height: 6px;
+      background: var(--border-light);
+      border-radius: 3px;
+      overflow: hidden;
+      margin: 0.5rem 0;
+    }
+
+    .progress__bar {
+      height: 100%;
+      width: 60%;
+      background: var(--accent);
+    }
+
+    .modal-overlay {
+      padding: 1.5rem;
+      background: rgba(0, 0, 0, 0.45);
+      min-height: 280px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      width: 100%;
+      max-width: 520px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+    }
+
+    .modal__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--border-light);
+      font-weight: 600;
+    }
+
+    .modal__body {
+      padding: 1rem;
+    }
+
+    .modal__foot {
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: flex-end;
+    }
+
+    .flow-diagram {
+      background: var(--panel);
+      border: 1px solid var(--border-light);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      overflow-x: auto;
+    }
+
+    .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 0.5rem;
+      font-size: 0.8125rem;
+    }
+
+    .flow-steps .step {
+      padding: 0.35rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: #f6f7f7;
+    }
+
+    .flow-steps .arrow {
+      color: var(--muted);
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .error-card {
+      border: 1px solid var(--border-light);
+      padding: 0.75rem;
+      font-size: 0.8125rem;
+      text-align: center;
+    }
+
+    .error-card strong {
+      display: block;
+      margin-bottom: 0.35rem;
+    }
+
+    footer.page-foot {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="banner">
+    <h1>Wireframe — AI Aura trên WordPress</h1>
+    <p>
+      File tạm để hình dung cách chủ shop dùng plugin. Gợi ý giao diện, không phải bản build. Phần
+      <strong>Đã có</strong> khớp code hiện tại; phần <strong>Sau</strong> là khi Public API và skill sản phẩm đã nối.
+    </p>
+    <div class="legend">
+      <span><i class="swatch swatch--now"></i> Đã có / sắp có trong khung</span>
+      <span><i class="swatch swatch--future"></i> Tưởng tượng (UI skill)</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Màn hình">
+    <button type="button" role="tab" aria-selected="true" data-tab="flow">Luồng</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="plugins">Cài plugin</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="settings">Cài đặt</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="product-now">Sản phẩm (hiện)</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="product-future">Viết mô tả</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="running">Đang chạy</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="preview">Xem trước</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="errors">Lỗi</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="mobile">Mobile</button>
+  </nav>
+
+  <main>
+    <section id="flow" class="screen is-active" role="tabpanel">
+      <h2 class="screen-title">Luồng người dùng</h2>
+      <p class="screen-note">Quản trị cấu hình một lần; quản lý cửa hàng dùng hàng ngày trên trang sản phẩm.</p>
+      <div class="flow-diagram">
+        <p style="margin:0 0 0.5rem;font-weight:600;font-size:0.8125rem">Lần đầu</p>
+        <div class="flow-steps">
+          <span class="step">Cài &amp; bật plugin</span>
+          <span class="arrow">→</span>
+          <span class="step">Dán URL + API key</span>
+          <span class="arrow">→</span>
+          <span class="step">Kiểm tra kết nối</span>
+        </div>
+        <p style="margin:1rem 0 0.5rem;font-weight:600;font-size:0.8125rem">Hàng ngày</p>
+        <div class="flow-steps">
+          <span class="step">Sửa sản phẩm</span>
+          <span class="arrow">→</span>
+          <span class="step">Điền form skill</span>
+          <span class="arrow">→</span>
+          <span class="step">Viết mô tả</span>
+          <span class="arrow">→</span>
+          <span class="step">Hỏi trạng thái</span>
+          <span class="arrow">→</span>
+          <span class="step">Áp dụng vào editor</span>
+          <span class="arrow">→</span>
+          <span class="step">Lưu sản phẩm</span>
+        </div>
+      </div>
+      <table class="card" style="width:100%;border-collapse:collapse;margin:0">
+        <thead>
+          <tr style="text-align:left;font-size:0.8125rem;border-bottom:1px solid var(--border-light)">
+            <th style="padding:0.5rem">Vai trò</th>
+            <th style="padding:0.5rem">Việc chính</th>
+          </tr>
+        </thead>
+        <tbody style="font-size:0.8125rem">
+          <tr><td style="padding:0.5rem">Quản trị</td><td style="padding:0.5rem">API key, kiểm tra kết nối, (sau) nạp credit</td></tr>
+          <tr><td style="padding:0.5rem">Quản lý SP</td><td style="padding:0.5rem">Chạy skill viết mô tả, xem trước, lưu sản phẩm</td></tr>
+          <tr><td style="padding:0.5rem">Khách mua</td><td style="padding:0.5rem">Không thấy plugin — chỉ thấy mô tả đã cập nhật</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="plugins" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">WordPress › Plugin <span class="badge badge--now">Đã có</span></h2>
+      <p class="screen-note">Sau khi bật, menu trái có mục AI Aura.</p>
+      <div class="frame">
+        <div class="frame__chrome">
+          <div class="frame__dots"><i></i><i></i><i></i></div>
+          <span class="frame__url">shop.example/wp-admin/plugins.php</span>
+        </div>
+        <div class="wp-shell wp-shell--narrow">
+          <div class="wp-content">
+            <h2>Plugin</h2>
+            <div class="plugin-row">
+              <div>
+                <strong>AI Aura</strong><br />
+                <span style="color:var(--muted);font-size:0.8125rem">Kết nối WordPress và WooCommerce với các skill AI của AI Aura.</span>
+              </div>
+              <div class="btn-row">
+                <span class="btn">Cài đặt</span>
+                <span class="btn btn--primary">Kích hoạt</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">AI Aura › Cài đặt <span class="badge badge--now">Đã có</span></h2>
+      <p class="screen-note">Chỉ <code>manage_options</code>. API key không hiện lại sau khi lưu.</p>
+      <div class="frame">
+        <div class="frame__chrome">
+          <span class="frame__dots"><i></i><i></i><i></i></span>
+          <span class="frame__url">shop.example/wp-admin/admin.php?page=aiaura</span>
+        </div>
+        <div class="wp-shell">
+          <aside class="wp-sidebar" aria-hidden="true">
+            <div class="item">Bảng tin</div>
+            <div class="item item--active">AI Aura</div>
+            <div class="item">WooCommerce</div>
+            <div class="item">Sản phẩm</div>
+          </aside>
+          <div class="wp-content">
+            <h2>AI Aura</h2>
+            <p class="lead">Plugin gửi dữ liệu của site lên AI Aura và nhận kết quả về. Prompt và model không nằm trong plugin.</p>
+            <div class="card">
+              <h3>Kết nối</h3>
+              <p class="hint" style="margin-top:0">Dán API key lấy từ trang AI Aura (dashboard khách).</p>
+              <div class="field">
+                <label for="wf-url">URL máy chủ</label>
+                <input id="wf-url" type="url" value="https://app.example.com" readonly />
+                <p class="hint">Địa chỉ gốc, không thêm /api</p>
+              </div>
+              <div class="field">
+                <label for="wf-key">API key</label>
+                <input id="wf-key" type="password" value="placeholder" readonly />
+                <p class="hint">Đã lưu API key. Để trống nếu giữ nguyên.</p>
+              </div>
+              <div class="btn-row">
+                <span class="btn btn--primary">Lưu</span>
+                <span class="btn">Kiểm tra kết nối đã lưu</span>
+                <span class="status-ok">Kết nối được.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="product-now" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Sửa sản phẩm — ô AI Aura <span class="badge badge--now">Đã có</span></h2>
+      <p class="screen-note">Meta box bên phải; chưa có nút chạy skill.</p>
+      <div class="frame">
+        <div class="frame__chrome">
+          <span class="frame__dots"><i></i><i></i><i></i></span>
+          <span class="frame__url">…/post.php?post=123&action=edit</span>
+        </div>
+        <div class="wp-shell">
+          <aside class="wp-sidebar" aria-hidden="true">
+            <div class="item">Sản phẩm</div>
+          </aside>
+          <div class="wp-content">
+            <h2>Sửa sản phẩm</h2>
+            <div class="product-layout">
+              <div>
+                <label>Tên sản phẩm</label>
+                <input type="text" value="Áo thun organic" readonly style="margin-bottom:1rem" />
+                <label>Mô tả</label>
+                <div class="editor-placeholder">Trình soạn thảo WooCommerce (mô tả ngắn / dài)…</div>
+              </div>
+              <div class="metabox">
+                <div class="metabox__head">AI Aura <span style="font-weight:400;color:var(--muted)">▾</span></div>
+                <div class="metabox__body">
+                  <p style="margin:0 0 0.5rem">Viết mô tả sản phẩm sẽ gắn ở đây. Site chỉ gửi dữ liệu sản phẩm đi và nhận nội dung về.</p>
+                  <p style="margin:0 0 0.5rem;color:var(--warn)">Chưa kết nối AI Aura.</p>
+                  <span class="btn btn--link">Mở cài đặt AI Aura</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="product-future" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Viết mô tả sản phẩm <span class="badge badge--future">Sau</span></h2>
+      <p class="screen-note">Form theo <code>input_fields</code> từ Public API; skill slug cố định trong plugin (ví dụ mô tả WooCommerce).</p>
+      <div class="frame frame--future">
+        <div class="frame__chrome">
+          <span class="frame__dots"><i></i><i></i><i></i></span>
+          <span class="frame__url">Sản phẩm › meta box AI Aura (đầy đủ)</span>
+        </div>
+        <div class="wp-content" style="padding:1.25rem">
+          <div class="product-layout">
+            <div class="editor-placeholder" style="min-height:200px">Editor sản phẩm</div>
+            <div class="metabox metabox--future">
+              <div class="metabox__head">AI Aura</div>
+              <div class="metabox__body">
+                <p style="margin:0 0 0.75rem;font-weight:600">Viết mô tả WooCommerce</p>
+                <div class="field">
+                  <label>Giọng văn</label>
+                  <select disabled><option>Thân thiện</option></select>
+                </div>
+                <div class="field">
+                  <label>Độ dài</label>
+                  <select disabled><option>Trung bình</option></select>
+                </div>
+                <div class="field">
+                  <label>Yêu cầu thêm</label>
+                  <textarea readonly placeholder="Tuỳ chọn, tối đa 500 ký tự"></textarea>
+                </div>
+                <span class="btn btn--primary">Viết mô tả</span>
+                <p class="hint" style="margin-top:0.75rem">Số dư: 120 credit (sau Billing)</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="running" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Đang chạy skill <span class="badge badge--future">Sau</span></h2>
+      <p class="screen-note">POST <code>aiaura/v1/skills/…/runs</code> rồi poll <code>GET …/runs/{id}</code>. Không chờ request dài.</p>
+      <div class="frame frame--future">
+        <div class="wp-content" style="padding:1.25rem">
+          <div class="product-layout">
+            <div class="editor-placeholder">Vẫn sửa được trong lúc chờ</div>
+            <div class="metabox metabox--future">
+              <div class="metabox__head">AI Aura</div>
+              <div class="metabox__body">
+                <p style="margin:0;font-weight:600;color:var(--accent)">◐ Đang viết…</p>
+                <div class="progress" aria-hidden="true"><div class="progress__bar"></div></div>
+                <p class="hint">Đang chạy bước 2 · trạng thái <code>running</code></p>
+                <div class="btn-row">
+                  <span class="btn">Huỷ</span>
+                </div>
+                <p class="hint">Thường 1–3 phút</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="preview" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Xem trước &amp; áp dụng <span class="badge badge--future">Sau</span></h2>
+      <p class="screen-note">Chưa tự lưu sản phẩm — user vẫn bấm Cập nhật như thường.</p>
+      <div class="frame frame--future">
+        <div class="modal-overlay">
+          <div class="modal" role="dialog" aria-labelledby="modal-title">
+            <div class="modal__head">
+              <span id="modal-title">Xem trước mô tả AI Aura</span>
+              <span style="color:var(--muted)">×</span>
+            </div>
+            <div class="modal__body">
+              <label>Mô tả ngắn</label>
+              <div class="editor-placeholder" style="min-height:3rem;margin-bottom:0.75rem">Áo thun cotton organic, form relaxed…</div>
+              <label>Mô tả dài</label>
+              <div class="editor-placeholder" style="min-height:5rem">…</div>
+              <p class="hint">Credit lần này: 5</p>
+            </div>
+            <div class="modal__foot">
+              <span class="btn">Bỏ</span>
+              <span class="btn">Chỉ mô tả ngắn</span>
+              <span class="btn btn--primary">Áp dụng</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="errors" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Trạng thái lỗi <span class="badge badge--future">Gợi ý</span></h2>
+      <p class="screen-note">Thông báo từ API; không lộ model hay prompt.</p>
+      <div class="grid-3">
+        <div class="error-card">
+          <strong>Chưa cấu hình</strong>
+          Chưa kết nối AI Aura.<br />
+          <span class="btn btn--link">Mở cài đặt</span>
+        </div>
+        <div class="error-card">
+          <strong>Không gọi được API</strong>
+          Key sai hoặc máy chủ lỗi.
+        </div>
+        <div class="error-card">
+          <strong>Hết credit</strong>
+          Không đủ credit để chạy.<br />
+          <span class="btn btn--link">Nạp trên AI Aura</span>
+        </div>
+      </div>
+      <div class="card" style="margin-top:1rem">
+        <h3>Cập nhật plugin <span class="badge badge--now">Đã có</span></h3>
+        <div class="plugin-row" style="margin:0">
+          <div>
+            <strong>AI Aura</strong> v0.1.0<br />
+            <span class="status-ok">Có bản mới: 0.2.0</span>
+          </div>
+          <div class="btn-row" style="margin:0">
+            <span class="btn">Xem chi tiết</span>
+            <span class="btn btn--primary">Cập nhật ngay</span>
+          </div>
+        </div>
+        <p class="hint">WordPress hỏi GitHub Release; user không mở repo.</p>
+      </div>
+    </section>
+
+    <section id="mobile" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Admin trên điện thoại (~390px) <span class="badge badge--future">Sau</span></h2>
+      <p class="screen-note">Meta box full width, dưới tên sản phẩm.</p>
+      <div class="frame frame--future" style="max-width:390px;margin:0 auto">
+        <div class="frame__chrome">
+          <span class="frame__url">390px</span>
+        </div>
+        <div class="wp-content" style="padding:0.75rem">
+          <h2 style="font-size:1.1rem">Sửa sản phẩm</h2>
+          <div class="field">
+            <label>Tên</label>
+            <input type="text" value="Áo thun organic" readonly />
+          </div>
+          <div class="metabox metabox--future" style="margin:1rem 0">
+            <div class="metabox__head">AI Aura</div>
+            <div class="metabox__body">
+              <span class="btn btn--primary" style="width:100%;text-align:center">Viết mô tả</span>
+            </div>
+          </div>
+          <label>Mô tả</label>
+          <div class="editor-placeholder">Editor…</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-foot">
+    wireframe.html — mở trực tiếp trong trình duyệt. Có thể xoá khi không cần.
+  </footer>
+
+  <script>
+    (function () {
+      var tabs = document.querySelectorAll('nav.tabs button');
+      var screens = document.querySelectorAll('main .screen');
+
+      function show(id) {
+        screens.forEach(function (el) {
+          var on = el.id === id;
+          el.classList.toggle('is-active', on);
+          el.hidden = !on;
+        });
+        tabs.forEach(function (btn) {
+          btn.setAttribute('aria-selected', btn.getAttribute('data-tab') === id ? 'true' : 'false');
+        });
+      }
+
+      tabs.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          show(btn.getAttribute('data-tab'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
