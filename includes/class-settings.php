@@ -62,9 +62,10 @@ class Settings {
 				'type'              => 'array',
 				'sanitize_callback' => array( $this, 'sanitize' ),
 				'default'           => array(
-					'api_base_url' => Api_Client::default_api_base(),
-					'api_key'      => '',
-					'key_label'    => '',
+					'api_base_url'       => Api_Client::default_api_base(),
+					'api_key'            => '',
+					'key_label'          => '',
+					'product_skill_slug' => Product::DEFAULT_SKILL_SLUG,
 				),
 				'show_in_rest'      => false,
 			)
@@ -92,6 +93,23 @@ class Settings {
 			'aiaura',
 			'aiaura_connection'
 		);
+
+		if ( class_exists( 'WooCommerce' ) ) {
+			add_settings_section(
+				'aiaura_woocommerce',
+				__( 'Sản phẩm WooCommerce', 'aiaura' ),
+				array( $this, 'render_woo_section' ),
+				'aiaura'
+			);
+
+			add_settings_field(
+				'product_skill_slug',
+				__( 'Skill mô tả sản phẩm', 'aiaura' ),
+				array( $this, 'render_product_skill_field' ),
+				'aiaura',
+				'aiaura_woocommerce'
+			);
+		}
 	}
 
 	/**
@@ -106,7 +124,28 @@ class Settings {
 			return $current;
 		}
 
+		$slug = self::sanitize_product_skill_slug(
+			is_array( $input ) && isset( $input['product_skill_slug'] ) ? (string) $input['product_skill_slug'] : '',
+			(string) ( $current['product_skill_slug'] ?? Product::DEFAULT_SKILL_SLUG )
+		);
+		$connection['product_skill_slug'] = $slug;
+
 		return $connection;
+	}
+
+	/**
+	 * @param string $raw     Submitted slug.
+	 * @param string $current Saved slug when blank.
+	 */
+	public static function sanitize_product_skill_slug( $raw, $current ) {
+		$raw = strtolower( trim( (string) $raw ) );
+		$raw = preg_replace( '/[^a-z0-9_-]+/', '-', $raw );
+		$raw = trim( (string) $raw, '-' );
+		if ( is_string( $raw ) && preg_match( '/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $raw ) && strlen( $raw ) <= 64 ) {
+			return $raw;
+		}
+
+		return '' !== $current ? $current : Product::DEFAULT_SKILL_SLUG;
 	}
 
 	/**
@@ -155,10 +194,30 @@ class Settings {
 		}
 
 		return array(
-			'api_base_url' => $url,
-			'api_key'      => $key,
-			'key_label'    => Api_Client::key_label( $key ),
+			'api_base_url'       => $url,
+			'api_key'            => $key,
+			'key_label'          => Api_Client::key_label( $key ),
+			'product_skill_slug' => Product::DEFAULT_SKILL_SLUG,
 		);
+	}
+
+	/**
+	 * WooCommerce settings blurb.
+	 */
+	public function render_woo_section() {
+		echo '<p>' . esc_html__( 'Nút Content AI chỉ hiện trên trang sửa sản phẩm đã lưu (WooCommerce).', 'aiaura' ) . '</p>';
+	}
+
+	/**
+	 * Skill slug for the product Content AI button.
+	 */
+	public function render_product_skill_field() {
+		printf(
+			'<input type="text" class="regular-text code" name="%1$s[product_skill_slug]" value="%2$s" autocomplete="off" spellcheck="false" />',
+			esc_attr( AIAURA_OPTION ),
+			esc_attr( self::product_skill_slug() )
+		);
+		echo '<p class="description">' . esc_html__( 'Mã skill trên AI Aura (ví dụ mo-ta-san-pham-seo).', 'aiaura' ) . '</p>';
 	}
 
 	/**
@@ -382,9 +441,22 @@ class Settings {
 		}
 
 		return array(
-			'api_base_url' => Api_Client::resolve_api_base( (string) ( $settings['api_base_url'] ?? '' ) ),
-			'api_key'      => (string) ( $settings['api_key'] ?? '' ),
-			'key_label'    => (string) ( $settings['key_label'] ?? '' ),
+			'api_base_url'       => Api_Client::resolve_api_base( (string) ( $settings['api_base_url'] ?? '' ) ),
+			'api_key'            => (string) ( $settings['api_key'] ?? '' ),
+			'key_label'          => (string) ( $settings['key_label'] ?? '' ),
+			'product_skill_slug' => self::sanitize_product_skill_slug(
+				(string) ( $settings['product_skill_slug'] ?? '' ),
+				Product::DEFAULT_SKILL_SLUG
+			),
 		);
+	}
+
+	/**
+	 * Skill slug for the WooCommerce Content AI flow.
+	 */
+	public static function product_skill_slug() {
+		$settings = self::saved_connection();
+
+		return (string) $settings['product_skill_slug'];
 	}
 }

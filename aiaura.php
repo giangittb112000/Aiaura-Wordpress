@@ -24,9 +24,10 @@ define( 'AIAURA_OPTION', 'aiaura_settings' );
 define( 'AIAURA_DEFAULT_API_BASE', 'https://aiaura.click' );
 
 require_once AIAURA_PATH . 'includes/class-api-client.php';
+require_once AIAURA_PATH . 'includes/class-run-repository.php';
+require_once AIAURA_PATH . 'includes/class-product.php';
 require_once AIAURA_PATH . 'includes/class-settings.php';
 require_once AIAURA_PATH . 'includes/class-rest.php';
-require_once AIAURA_PATH . 'includes/class-product.php';
 require_once AIAURA_PATH . 'includes/class-updates.php';
 require_once AIAURA_PATH . 'includes/class-plugin.php';
 

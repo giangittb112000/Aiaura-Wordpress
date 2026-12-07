@@ -42,9 +42,10 @@ final class Plugin {
 			add_option(
 				AIAURA_OPTION,
 				array(
-					'api_base_url' => Api_Client::default_api_base(),
-					'api_key'      => '',
-					'key_label'    => '',
+					'api_base_url'       => Api_Client::default_api_base(),
+					'api_key'            => '',
+					'key_label'          => '',
+					'product_skill_slug' => Product::DEFAULT_SKILL_SLUG,
 				),
 				'',
 				false
@@ -54,12 +55,15 @@ final class Plugin {
 		if ( function_exists( 'wp_set_option_autoload' ) ) {
 			wp_set_option_autoload( AIAURA_OPTION, false );
 		}
+
+		Run_Repository::install();
 	}
 
 	/**
 	 * Registers hooks.
 	 */
 	public function boot() {
+		Run_Repository::maybe_upgrade();
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 		( new Settings() )->boot();
 		( new Rest() )->boot();

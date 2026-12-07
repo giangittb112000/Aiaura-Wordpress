@@ -182,6 +182,20 @@ class Api_Client {
 	}
 
 	/**
+	 * GET /api/v1/skills/{slug}
+	 *
+	 * @param string $slug Skill slug.
+	 * @return array{ok: bool, status: int, data: array<mixed>|null, error: string}
+	 */
+	public function get_skill( $slug ) {
+		if ( ! preg_match( '/^[a-z0-9_-]{1,64}$/', (string) $slug ) ) {
+			return $this->fail( __( 'Mã skill không hợp lệ.', 'aiaura' ), 400 );
+		}
+
+		return $this->request( 'GET', '/api/v1/skills/' . rawurlencode( (string) $slug ) );
+	}
+
+	/**
 	 * POST /api/v1/skills/{slug}/runs
 	 *
 	 * The Public API is expected to return a run id and finish the work in
@@ -189,12 +203,19 @@ class Api_Client {
 	 *
 	 * @param string               $slug  Skill slug.
 	 * @param array<string,string> $input Customer fields.
-	 * @param string               $extra Extra instruction, at most 500 characters.
+	 * @param string               $extra            Extra instruction, at most 500 characters.
+	 * @param string               $idempotency_key  Optional Public API idempotency header.
 	 * @return array{ok: bool, status: int, data: array<mixed>|null, error: string}
 	 */
-	public function start_run( $slug, array $input, $extra = '' ) {
+	public function start_run( $slug, array $input, $extra = '', $idempotency_key = '' ) {
 		if ( ! preg_match( '/^[a-z0-9_-]{1,64}$/', (string) $slug ) ) {
 			return $this->fail( __( 'Mã skill không hợp lệ.', 'aiaura' ), 400 );
+		}
+
+		$headers = array();
+		$key     = (string) $idempotency_key;
+		if ( '' !== $key ) {
+			$headers['Idempotency-Key'] = $key;
 		}
 
 		return $this->request(
@@ -203,7 +224,8 @@ class Api_Client {
 			array(
 				'input' => $input,
 				'extra' => (string) $extra,
-			)
+			),
+			$headers
 		);
 	}
 
@@ -226,10 +248,11 @@ class Api_Client {
 	 *
 	 * @param string                    $method GET or POST.
 	 * @param string                    $path   Absolute path on the Public API.
-	 * @param array<string,mixed>|null $body   JSON body.
+	 * @param array<string,mixed>|null $body    JSON body.
+	 * @param array<string,string>      $headers Extra headers.
 	 * @return array{ok: bool, status: int, data: array<mixed>|null, error: string}
 	 */
-	private function request( $method, $path, $body = null ) {
+	private function request( $method, $path, $body = null, array $headers = array() ) {
 		if ( ! $this->is_configured() ) {
 			return $this->fail( __( 'Hãy lưu URL và API key trước.', 'aiaura' ), 400 );
 		}
@@ -238,9 +261,12 @@ class Api_Client {
 			'method'      => $method,
 			'timeout'     => $this->timeout(),
 			'redirection' => 0,
-			'headers'     => array(
-				'Authorization' => 'Bearer ' . $this->api_key,
-				'Accept'        => 'application/json',
+			'headers'     => array_merge(
+				array(
+					'Authorization' => 'Bearer ' . $this->api_key,
+					'Accept'        => 'application/json',
+				),
+				$headers
 			),
 		);
 

@@ -35,6 +35,10 @@ jobs:
             fi
           fi
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
       - name: Build zip
         run: |
           set -euo pipefail
@@ -46,7 +50,18 @@ jobs:
             --exclude '.github' \
             --exclude 'CLAUDE.md' \
             --exclude '.gitignore' \
+            --exclude 'tests' \
+            --exclude 'node_modules' \
+            --exclude 'build' \
+            --exclude 'dist' \
+            --exclude '*.zip' \
             ./ "$stage/aiaura/"
+          npx --yes esbuild@0.28.2 assets/*.js assets/*.css \
+            --minify \
+            --charset=utf8 \
+            --legal-comments=inline \
+            --target=chrome90,firefox90,safari14,edge90 \
+            --outdir="$stage/aiaura/assets"
           (
             cd "$stage"
             zip -r "$root/aiaura.zip" aiaura

@@ -48,6 +48,33 @@ class Rest {
 
 		register_rest_route(
 			'aiaura/v1',
+			'/products/(?P<product_id>\d+)/content-run',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'get_content_run' ),
+					'permission_callback' => array( $this, 'can_use_skills' ),
+				),
+				array(
+					'methods'             => 'DELETE',
+					'callback'            => array( $this, 'delete_content_run' ),
+					'permission_callback' => array( $this, 'can_use_skills' ),
+				),
+			)
+		);
+
+		register_rest_route(
+			'aiaura/v1',
+			'/skills/(?P<slug>[a-z0-9_-]{1,64})',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( $this, 'get_skill' ),
+				'permission_callback' => array( $this, 'can_use_skills' ),
+			)
+		);
+
+		register_rest_route(
+			'aiaura/v1',
 			'/skills/(?P<slug>[a-z0-9_-]{1,64})/runs',
 			array(
 				'methods'             => 'POST',
@@ -62,6 +89,16 @@ class Rest {
 			array(
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'get_run' ),
+				'permission_callback' => array( $this, 'can_use_skills' ),
+			)
+		);
+
+		register_rest_route(
+			'aiaura/v1',
+			'/product/sanitize-html',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( $this, 'sanitize_html' ),
 				'permission_callback' => array( $this, 'can_use_skills' ),
 			)
 		);
@@ -176,16 +213,66 @@ class Rest {
 			return $this->forbidden();
 		}
 
+		$slug = (string) $request['slug'];
+		$params = $request->get_json_params();
+		if ( ! is_array( $params ) ) {
+			$params = array();
+		}
+
+		$product_id = isset( $params['product_id'] ) ? (int) $params['product_id'] : 0;
+		if ( $product_id > 0 ) {
+			$guard = $this->guard_product( $product_id );
+			if ( $guard instanceof WP_Error ) {
+				return $guard;
+			}
+			if ( $slug !== Settings::product_skill_slug() ) {
+				return new WP_Error(
+					'aiaura_slug',
+					__( 'Skill không khớp cài đặt sản phẩm.', 'aiaura' ),
+					array( 'status' => 403 )
+				);
+			}
+		}
+
 		$parsed = $this->input_from( $request );
 		if ( $parsed instanceof WP_Error ) {
 			return $parsed;
 		}
 
+		$idempotency = $request->get_header( 'idempotency-key' );
+		if ( ! is_string( $idempotency ) || '' === trim( $idempotency ) ) {
+			$idempotency = '';
+		} else {
+			$idempotency = substr( sanitize_text_field( $idempotency ), 0, 100 );
+		}
+
 		$result = Api_Client::from_settings()->start_run(
-			(string) $request['slug'],
+			$slug,
 			$parsed['input'],
-			$parsed['extra']
+			$parsed['extra'],
+			$idempotency
 		);
+
+		if ( $result['ok'] && $product_id > 0 ) {
+			$payload = $this->unwrap_api_payload( $result['data'] );
+			$run_id  = $this->run_id_from_payload( $payload );
+			$status  = $this->status_from_payload( $payload, 'queued' );
+			if ( '' === $run_id ) {
+				return new WP_Error( 'aiaura_run_response', __( 'Máy chủ không trả mã lần chạy hợp lệ. Hãy thử lại cùng yêu cầu.', 'aiaura' ), array( 'status' => 502 ) );
+			}
+			$saved = Run_Repository::replace_for_product(
+				$product_id,
+				array(
+					'skill_slug'      => $slug,
+					'run_id'          => $run_id,
+					'idempotency_key' => $idempotency,
+					'status'          => $status,
+				)
+			);
+			if ( ! $saved ) {
+				return new WP_Error( 'aiaura_run_save', __( 'Đã nhận lần chạy nhưng chưa lưu được vào sản phẩm. Thử lại cùng yêu cầu để khôi phục.', 'aiaura' ), array( 'status' => 503 ) );
+			}
+		}
 
 		return $this->proxy( $result );
 	}
@@ -201,9 +288,149 @@ class Rest {
 			return $this->forbidden();
 		}
 
-		$result = Api_Client::from_settings()->get_run( (string) $request['id'] );
+		$run_id     = (string) $request['id'];
+		$product_id = (int) $request->get_param( 'product_id' );
+
+		if ( $product_id > 0 ) {
+			$guard = $this->guard_product( $product_id );
+			if ( $guard instanceof WP_Error ) {
+				return $guard;
+			}
+
+			$row = Run_Repository::get_for_product( $product_id );
+			if ( ! is_array( $row ) || (string) $row['run_id'] !== $run_id ) {
+				return new WP_Error(
+					'aiaura_run',
+					__( 'Run không khớp sản phẩm này.', 'aiaura' ),
+					array( 'status' => 403 )
+				);
+			}
+		}
+
+		$result = Api_Client::from_settings()->get_run( $run_id );
+
+		if ( $result['ok'] && $product_id > 0 ) {
+			$payload = $this->unwrap_api_payload( $result['data'] );
+			$status  = $this->status_from_payload( $payload, '' );
+			if ( '' !== $status ) {
+				if ( ! Run_Repository::update_status( $product_id, $status, $run_id ) ) {
+					return new WP_Error( 'aiaura_run_save', __( 'Chưa lưu được trạng thái lần chạy. Hãy thử lại.', 'aiaura' ), array( 'status' => 503 ) );
+				}
+			}
+		}
 
 		return $this->proxy( $result );
+	}
+
+	/**
+	 * Returns the active Content AI row for a product, or null.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_content_run( WP_REST_Request $request ) {
+		if ( ! $this->can_use_skills() ) {
+			return $this->forbidden();
+		}
+
+		$product_id = (int) $request['product_id'];
+		$guard      = $this->guard_product( $product_id );
+		if ( $guard instanceof WP_Error ) {
+			return $guard;
+		}
+
+		$row = Run_Repository::get_for_product( $product_id );
+
+		return new WP_REST_Response(
+			array(
+				'ok'      => true,
+				'message' => '',
+				'data'    => $row,
+			),
+			200
+		);
+	}
+
+	/**
+	 * Drops the stored run pointer (does not cancel upstream).
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function delete_content_run( WP_REST_Request $request ) {
+		if ( ! $this->can_use_skills() ) {
+			return $this->forbidden();
+		}
+
+		$product_id = (int) $request['product_id'];
+		$guard      = $this->guard_product( $product_id );
+		if ( $guard instanceof WP_Error ) {
+			return $guard;
+		}
+
+		if ( ! Run_Repository::delete_for_product( $product_id, (string) $request->get_param( 'run_id' ) ) ) {
+			return new WP_Error( 'aiaura_run_delete', __( 'Chưa bỏ được run đã lưu. Hãy thử lại.', 'aiaura' ), array( 'status' => 503 ) );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'ok'      => true,
+				'message' => __( 'Đã bỏ run đã lưu.', 'aiaura' ),
+				'data'    => null,
+			),
+			200
+		);
+	}
+
+	/**
+	 * Proxies skill metadata for the modal form.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function get_skill( WP_REST_Request $request ) {
+		if ( ! $this->can_use_skills() ) {
+			return $this->forbidden();
+		}
+
+		$result = Api_Client::from_settings()->get_skill( (string) $request['slug'] );
+
+		return $this->proxy( $result );
+	}
+
+	/**
+	 * Sanitizes HTML before filling classic editors.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function sanitize_html( WP_REST_Request $request ) {
+		if ( ! $this->can_use_skills() ) {
+			return $this->forbidden();
+		}
+
+		$params = $request->get_json_params();
+		if ( ! is_array( $params ) ) {
+			$params = array();
+		}
+
+		$html    = isset( $params['html'] ) ? (string) $params['html'] : '';
+		$context = isset( $params['context'] ) ? (string) $params['context'] : 'long';
+
+		if ( 'short' === $context ) {
+			$clean = Product::sanitize_short_html( $html );
+		} else {
+			$clean = Product::sanitize_html( $html );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'ok'      => true,
+				'message' => '',
+				'data'    => array( 'html' => $clean ),
+			),
+			200
+		);
 	}
 
 	/**
@@ -244,7 +471,18 @@ class Rest {
 				);
 			}
 
-			$text = sanitize_textarea_field( (string) $value );
+			if ( $this->is_url_field( $key ) ) {
+				$text = esc_url_raw( (string) $value );
+				if ( '' === $text && '' !== trim( (string) $value ) ) {
+					return new WP_Error(
+						'aiaura_input',
+						__( 'Một link không hợp lệ.', 'aiaura' ),
+						array( 'status' => 400 )
+					);
+				}
+			} else {
+				$text = sanitize_textarea_field( (string) $value );
+			}
 			if ( $this->text_length( $text ) > self::MAX_VALUE ) {
 				return new WP_Error(
 					'aiaura_input',
@@ -277,6 +515,7 @@ class Rest {
 		return new WP_REST_Response(
 			array(
 				'ok'      => $result['ok'],
+				'status'  => $result['ok'] ? 200 : $this->http_status( $result['status'] ),
 				'message' => $result['error'],
 				'data'    => $result['ok'] ? $result['data'] : null,
 			),
@@ -318,5 +557,92 @@ class Rest {
 			__( 'Bạn không có quyền làm việc này.', 'aiaura' ),
 			array( 'status' => 403 )
 		);
+	}
+
+	/**
+	 * @param int $product_id Product post ID.
+	 * @return true|WP_Error
+	 */
+	private function guard_product( $product_id ) {
+		$product_id = (int) $product_id;
+		if ( $product_id <= 0 ) {
+			return new WP_Error(
+				'aiaura_product',
+				__( 'Sản phẩm không hợp lệ.', 'aiaura' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( 'product' !== get_post_type( $product_id ) ) {
+			return new WP_Error(
+				'aiaura_product',
+				__( 'Bài viết này không phải sản phẩm.', 'aiaura' ),
+				array( 'status' => 400 )
+			);
+		}
+
+		if ( ! current_user_can( 'edit_post', $product_id ) ) {
+			return $this->forbidden();
+		}
+
+		return true;
+	}
+
+	/**
+	 * @param string $key Field name.
+	 */
+	private function is_url_field( $key ) {
+		if ( preg_match( '/^source_url(_\d+)?$/', $key ) ) {
+			return true;
+		}
+
+		return (bool) preg_match( '/_url$/', $key );
+	}
+
+	/**
+	 * @param array<mixed>|null $data Decoded Public API body.
+	 * @return array<mixed>|null
+	 */
+	private function unwrap_api_payload( $data ) {
+		if ( ! is_array( $data ) ) {
+			return null;
+		}
+
+		if ( isset( $data['data'] ) && is_array( $data['data'] ) ) {
+			return $data['data'];
+		}
+
+		return $data;
+	}
+
+	/**
+	 * @param array<mixed>|null $payload Run object.
+	 */
+	private function run_id_from_payload( $payload ) {
+		if ( ! is_array( $payload ) ) {
+			return '';
+		}
+
+		if ( isset( $payload['id'] ) ) {
+			return substr( (string) $payload['id'], 0, 64 );
+		}
+
+		if ( isset( $payload['run_id'] ) ) {
+			return substr( (string) $payload['run_id'], 0, 64 );
+		}
+
+		return '';
+	}
+
+	/**
+	 * @param array<mixed>|null $payload Run object.
+	 * @param string            $fallback When status missing.
+	 */
+	private function status_from_payload( $payload, $fallback ) {
+		if ( ! is_array( $payload ) || ! isset( $payload['status'] ) ) {
+			return $fallback;
+		}
+
+		return substr( (string) $payload['status'], 0, 20 );
 	}
 }

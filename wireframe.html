@@ -495,6 +495,338 @@
       margin-bottom: 0.35rem;
     }
 
+
+    .modal--wide {
+      max-width: 42rem;
+    }
+
+    .modal--preview {
+      max-width: 46rem;
+    }
+
+    .dest-map {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.35rem;
+      margin: 0 0 1rem;
+    }
+
+    @media (max-width: 560px) {
+      .dest-map {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .dest-map__item {
+      border: 1px solid var(--future-border);
+      background: var(--future);
+      border-radius: 3px;
+      padding: 0.45rem 0.5rem;
+      font-size: 0.6875rem;
+      line-height: 1.35;
+      text-align: center;
+    }
+
+    .dest-map__item strong {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text);
+      margin-bottom: 0.15rem;
+    }
+
+    .dest-map__item span {
+      color: var(--muted);
+    }
+
+    .dest-map__item code {
+      font-size: 0.625rem;
+      color: var(--accent);
+    }
+
+    .editor-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.5rem;
+      padding: 0.5rem 0.65rem;
+      background: var(--panel);
+      border: 1px solid var(--border-light);
+      border-radius: 3px;
+    }
+
+    .editor-toolbar__cta {
+      flex-shrink: 0;
+    }
+
+    .editor-toolbar__hint {
+      margin: 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+      max-width: 28rem;
+      line-height: 1.45;
+    }
+
+    .panel-label {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .panel-label .target {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent);
+      background: #e5f5fa;
+      padding: 0.15rem 0.4rem;
+      border-radius: 3px;
+    }
+
+    .check-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    .check-row input {
+      margin: 0;
+    }
+
+    .modal-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border-light);
+      padding-bottom: 0.35rem;
+    }
+
+    .modal-tabs button {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 0.35rem 0.65rem;
+      border-radius: 3px 3px 0 0;
+      font: inherit;
+      font-size: 0.8125rem;
+      cursor: pointer;
+      color: var(--muted);
+    }
+
+    .modal-tabs button:hover {
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .modal-tabs button.is-on {
+      color: var(--accent);
+      font-weight: 600;
+      border-color: var(--border-light);
+      border-bottom-color: var(--panel);
+      background: var(--panel);
+      margin-bottom: -1px;
+    }
+
+    .modal-pane {
+      display: none;
+    }
+
+    .modal-pane.is-on {
+      display: block;
+    }
+
+    .preview-box {
+      border: 1px solid var(--border-light);
+      border-radius: 3px;
+      padding: 0.75rem;
+      margin-bottom: 0.75rem;
+      background: #fafafa;
+      font-size: 0.8125rem;
+      line-height: 1.55;
+    }
+
+    .preview-box h2 {
+      font-size: 1rem;
+      margin: 1rem 0 0.35rem;
+    }
+
+    .preview-box h2:first-child {
+      margin-top: 0;
+    }
+
+    .preview-box h3 {
+      font-size: 0.875rem;
+      margin: 0.75rem 0 0.25rem;
+    }
+
+    .preview-box p {
+      margin: 0 0 0.5rem;
+    }
+
+    .serp-mock {
+      border: 1px solid var(--border-light);
+      border-radius: 3px;
+      padding: 0.65rem 0.75rem;
+      background: #fff;
+      margin-top: 0.5rem;
+      font-size: 0.8125rem;
+    }
+
+    .serp-mock__title {
+      color: #1a0dab;
+      font-size: 1rem;
+      line-height: 1.3;
+      margin: 0 0 0.15rem;
+    }
+
+    .serp-mock__url {
+      color: #006621;
+      font-size: 0.75rem;
+      margin: 0 0 0.25rem;
+    }
+
+    .serp-mock__desc {
+      color: #4d5156;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .warn-list {
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+    }
+
+    .warn-list li {
+      margin-bottom: 0.35rem;
+    }
+
+    .mapping-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8125rem;
+      margin-top: 0.5rem;
+    }
+
+    .mapping-table th,
+    .mapping-table td {
+      border: 1px solid var(--border-light);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .mapping-table th {
+      background: var(--bg);
+      font-weight: 600;
+    }
+
+    .mapping-table code {
+      font-size: 0.75rem;
+    }
+
+    details.advanced {
+      margin: 0.75rem 0;
+      font-size: 0.8125rem;
+    }
+
+
+    .badge--locked {
+      background: #e7f5e9;
+      color: var(--success);
+      border: 1px solid #00a32a;
+      text-transform: none;
+    }
+
+    .notice-banner {
+      border-left: 4px solid var(--accent);
+      background: #f0f6fc;
+      padding: 0.65rem 0.85rem;
+      margin: 0 0 1rem;
+      font-size: 0.8125rem;
+    }
+
+    .notice-banner--warn {
+      border-left-color: var(--warn);
+      background: #fcf9e8;
+    }
+
+    .notice-banner strong {
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .notice-banner .btn-row {
+      margin-top: 0.5rem;
+      margin-bottom: 0;
+    }
+
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.75rem;
+      margin: 0.75rem 0;
+    }
+
+    .arch-card {
+      border: 1px solid var(--border-light);
+      padding: 0.75rem;
+      font-size: 0.8125rem;
+      background: var(--panel);
+    }
+
+    .arch-card h4 {
+      margin: 0 0 0.35rem;
+      font-size: 0.8125rem;
+    }
+
+    .arch-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .spec-checklist {
+      margin: 0;
+      padding-left: 1.2rem;
+      font-size: 0.8125rem;
+      line-height: 1.6;
+    }
+
+    .spec-checklist li {
+      margin-bottom: 0.35rem;
+    }
+
+    .code-block {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.75rem;
+      background: #1d2327;
+      color: #f0f0f1;
+      padding: 0.75rem 1rem;
+      border-radius: 4px;
+      overflow-x: auto;
+      line-height: 1.5;
+      margin: 0.5rem 0 0;
+    }
+
+    .inline-muted {
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+
+    details.advanced summary {
+      cursor: pointer;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
     footer.page-foot {
       text-align: center;
       padding: 2rem 1rem;
@@ -505,70 +837,157 @@
 </head>
 <body>
   <header class="banner">
-    <h1>Wireframe — AI Aura trên WordPress</h1>
+    <h1>Wireframe hoàn chỉnh — Content AI (WooCommerce)</h1>
     <p>
-      File tạm để hình dung cách chủ shop dùng plugin. Gợi ý giao diện, không phải bản build. Phần
-      <strong>Đã có</strong> khớp code hiện tại; phần <strong>Sau</strong> là khi Public API và skill sản phẩm đã nối.
+      Spec đã chốt: chỉ <strong>trang Sửa sản phẩm</strong> (đã tạo, không Thêm mới); skill <code>mo-ta-san-pham-seo</code> trả 4 field;
+      gọi API qua <strong>PHP server</strong>; table WP <strong>1 run active / sản phẩm</strong>; xóa row sau <em>Điền đã chọn</em>;
+      <strong>không</strong> menu lịch sử run riêng.
     </p>
     <div class="legend">
-      <span><i class="swatch swatch--now"></i> Đã có / sắp có trong khung</span>
-      <span><i class="swatch swatch--future"></i> Tưởng tượng (UI skill)</span>
+      <span><i class="swatch swatch--now"></i> Đã có trong plugin (cài đặt, REST proxy)</span>
+      <span><i class="swatch swatch--future"></i> Chốt thiết kế — chưa code</span>
     </div>
   </header>
 
   <nav class="tabs" role="tablist" aria-label="Màn hình">
-    <button type="button" role="tab" aria-selected="true" data-tab="flow">Luồng</button>
-    <button type="button" role="tab" aria-selected="false" data-tab="plugins">Cài plugin</button>
+    <button type="button" role="tab" aria-selected="true" data-tab="flow">Tổng quan</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="architecture">Kiến trúc &amp; lưu trữ</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="wp-table">Table WP</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="mapping">Map 4 đầu ra</button>
     <button type="button" role="tab" aria-selected="false" data-tab="settings">Cài đặt</button>
-    <button type="button" role="tab" aria-selected="false" data-tab="product-now">Sản phẩm (hiện)</button>
-    <button type="button" role="tab" aria-selected="false" data-tab="product-future">Viết mô tả</button>
-    <button type="button" role="tab" aria-selected="false" data-tab="running">Đang chạy</button>
-    <button type="button" role="tab" aria-selected="false" data-tab="preview">Xem trước</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="product-edit">Sửa SP (chính)</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="resume">Mở lại / banner</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="post-new">Thêm mới (không AI)</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="modal-input">Modal nhập</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="modal-running">Modal chạy</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="modal-preview">Modal xem trước</button>
     <button type="button" role="tab" aria-selected="false" data-tab="errors">Lỗi</button>
     <button type="button" role="tab" aria-selected="false" data-tab="mobile">Mobile</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="spec">Checklist dev</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="product-now">Legacy sidebar</button>
   </nav>
 
   <main>
     <section id="flow" class="screen is-active" role="tabpanel">
-      <h2 class="screen-title">Luồng người dùng</h2>
-      <p class="screen-note">Quản trị cấu hình một lần; quản lý cửa hàng dùng hàng ngày trên trang sản phẩm.</p>
-      <div class="flow-diagram">
-        <p style="margin:0 0 0.5rem;font-weight:600;font-size:0.8125rem">Lần đầu</p>
+      <h2 class="screen-title">Tổng quan luồng <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note">Quản trị cấu hình một lần. Nhân viên chỉ dùng trên <code>post.php?action=edit</code> sản phẩm đã lưu nháp/xuất bản.</p>
+
+      <ul class="spec-checklist">
+        <li>WooCommerce bật; không có Content AI trên post/page khác.</li>
+        <li>JS gọi <code>/wp-json/aiaura/v1/</code> → PHP gọi AI Aura (API key không xuống browser).</li>
+        <li>Mỗi sản phẩm tối đa <strong>1 dòng</strong> table <code>{prefix}aiaura_runs</code>; tạo mới → ghi đè run cũ trên WP.</li>
+        <li>Kết quả skill lưu trên AI Aura; mô tả Woo chỉ vào DB khi điền editor + bấm <strong>Cập nhật</strong> sản phẩm.</li>
+        <li>Sau <strong>Điền đã chọn</strong> → xóa dòng table WP (không trang lịch sử).</li>
+      </ul>
+
+      <div class="flow-diagram" style="margin-top:1rem">
+        <p style="margin:0 0 0.5rem;font-weight:600;font-size:0.8125rem">Lần đầu (quản trị)</p>
         <div class="flow-steps">
-          <span class="step">Cài &amp; bật plugin</span>
+          <span class="step">Cài plugin + Woo</span>
           <span class="arrow">→</span>
-          <span class="step">Dán URL + API key</span>
+          <span class="step">URL + API key</span>
+          <span class="arrow">→</span>
+          <span class="step">Slug skill SP</span>
           <span class="arrow">→</span>
           <span class="step">Kiểm tra kết nối</span>
         </div>
-        <p style="margin:1rem 0 0.5rem;font-weight:600;font-size:0.8125rem">Hàng ngày</p>
+        <p style="margin:1rem 0 0.5rem;font-weight:600;font-size:0.8125rem">Viết content (sửa sản phẩm)</p>
         <div class="flow-steps">
-          <span class="step">Sửa sản phẩm</span>
+          <span class="step">Tạo SP &amp; lưu nháp</span>
           <span class="arrow">→</span>
-          <span class="step">Điền form skill</span>
+          <span class="step">Mở Sửa</span>
           <span class="arrow">→</span>
-          <span class="step">Viết mô tả</span>
+          <span class="step">Content AI</span>
           <span class="arrow">→</span>
-          <span class="step">Hỏi trạng thái</span>
+          <span class="step">POST run + lưu table</span>
           <span class="arrow">→</span>
-          <span class="step">Áp dụng vào editor</span>
+          <span class="step">Poll</span>
           <span class="arrow">→</span>
-          <span class="step">Lưu sản phẩm</span>
+          <span class="step">Xem trước 4 field</span>
+          <span class="arrow">→</span>
+          <span class="step">Điền editor</span>
+          <span class="arrow">→</span>
+          <span class="step">Xóa row WP</span>
+          <span class="arrow">→</span>
+          <span class="step">Cập nhật SP</span>
+        </div>
+        <p style="margin:1rem 0 0.5rem;font-weight:600;font-size:0.8125rem">Tắt trang giữa chừng</p>
+        <div class="flow-steps">
+          <span class="step">Run vẫn chạy trên AI Aura</span>
+          <span class="arrow">→</span>
+          <span class="step">Row table WP còn run_id</span>
+          <span class="arrow">→</span>
+          <span class="step">Mở lại Sửa → banner</span>
+          <span class="arrow">→</span>
+          <span class="step">Tiếp tục / xem trước</span>
         </div>
       </div>
-      <table class="card" style="width:100%;border-collapse:collapse;margin:0">
+
+      <table class="card" style="width:100%;border-collapse:collapse;margin-top:1rem">
         <thead>
           <tr style="text-align:left;font-size:0.8125rem;border-bottom:1px solid var(--border-light)">
             <th style="padding:0.5rem">Vai trò</th>
-            <th style="padding:0.5rem">Việc chính</th>
+            <th style="padding:0.5rem">Việc</th>
           </tr>
         </thead>
         <tbody style="font-size:0.8125rem">
-          <tr><td style="padding:0.5rem">Quản trị</td><td style="padding:0.5rem">API key, kiểm tra kết nối, (sau) nạp credit</td></tr>
-          <tr><td style="padding:0.5rem">Quản lý SP</td><td style="padding:0.5rem">Chạy skill viết mô tả, xem trước, lưu sản phẩm</td></tr>
-          <tr><td style="padding:0.5rem">Khách mua</td><td style="padding:0.5rem">Không thấy plugin — chỉ thấy mô tả đã cập nhật</td></tr>
+          <tr><td style="padding:0.5rem">Quản trị</td><td style="padding:0.5rem">API key, slug skill, kiểm tra kết nối — menu <strong>AI Aura</strong> chỉ cài đặt, không lịch sử run</td></tr>
+          <tr><td style="padding:0.5rem">Quản lý SP</td><td style="padding:0.5rem">Content AI trên Sửa SP: link tham khảo → 4 đầu ra → điền → Cập nhật Woo</td></tr>
+          <tr><td style="padding:0.5rem">Khách mua</td><td style="padding:0.5rem">Không thấy plugin</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section id="architecture" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Kiến trúc gọi API &amp; lưu dữ liệu <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note">Trình duyệt không gọi thẳng aiaura.click; không lưu mô tả Woo khi skill mới xong.</p>
+      <div class="card">
+        <h3>Luồng kỹ thuật</h3>
+        <pre class="code-block">Admin JS  →  POST/GET /wp-json/aiaura/v1/...
+         ↓ (cookie + X-WP-Nonce, product_id)
+Plugin PHP  →  wp_remote_request + Bearer API key
+         ↓
+AI Aura API  →  skill_runs (Postgres) + worker
+         ↓ poll GET runs/{id}
+JS preview  →  user «Điền đã chọn»  →  TinyMCE/excerpt/SEO fields (RAM)
+User        →  «Cập nhật» Woo  →  wp_posts / postmeta</pre>
+      </div>
+      <div class="arch-grid">
+        <div class="arch-card">
+          <h4>DB AI Aura</h4>
+          <p>Run, input, <code>result.final</code>, trạng thái. Nguồn sự thật cho nội dung AI sau khi skill xong.</p>
+        </div>
+        <div class="arch-card">
+          <h4>Table plugin WP</h4>
+          <p>Chỉ <code>product_id → run_id → status</code>. Để mở lại Sửa SP và resume. Không copy full HTML bắt buộc.</p>
+        </div>
+        <div class="arch-card">
+          <h4>DB WooCommerce</h4>
+          <p><code>post_content</code>, <code>post_excerpt</code>, meta SEO — chỉ sau Điền + Cập nhật sản phẩm.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="wp-table" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Table <code>{prefix}aiaura_runs</code> <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note">UNIQUE trên <code>product_id</code> (hoặc xóa trước khi insert). Không trang admin liệt kê — chỉ đọc khi render Sửa SP.</p>
+      <div class="card">
+        <table class="mapping-table">
+          <thead>
+            <tr><th>Cột</th><th>Mục đích</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>product_id</code></td><td>FK logic tới <code>posts.ID</code> (product)</td></tr>
+            <tr><td><code>user_id</code></td><td>Ai tạo run (tuỳ chọn audit ngắn)</td></tr>
+            <tr><td><code>skill_slug</code></td><td>Vd. <code>mo-ta-san-pham-seo</code></td></tr>
+            <tr><td><code>run_id</code></td><td>ID Public API</td></tr>
+            <tr><td><code>idempotency_key</code></td><td>Retry POST an toàn</td></tr>
+            <tr><td><code>status</code></td><td>queued / running / succeeded / failed — cập nhật khi poll</td></tr>
+            <tr><td><code>created_at</code>, <code>updated_at</code></td><td>Thời gian</td></tr>
+          </tbody>
+        </table>
+        <p class="hint" style="margin-top:0.75rem"><strong>Vòng đời:</strong> Tạo mới → REPLACE row cùng <code>product_id</code> → poll → succeeded → modal preview → Điền đã chọn → <strong>DELETE</strong> row. Không <code>applied_at</code> (xóa hẳn).</p>
+      </div>
     </section>
 
     <section id="plugins" class="screen" role="tabpanel" hidden>
@@ -628,7 +1047,16 @@
                 <input id="wf-key" type="password" value="placeholder" readonly />
                 <p class="hint">Đã lưu API key. Để trống nếu giữ nguyên.</p>
               </div>
-              <div class="btn-row">
+
+            <div class="card" style="margin-top:1rem">
+              <h3>Sản phẩm WooCommerce <span class="badge badge--locked">Chốt</span></h3>
+              <div class="field">
+                <label>Skill mô tả sản phẩm</label>
+                <input type="text" class="code" value="mo-ta-san-pham-seo" readonly />
+                <p class="hint">Slug skill trên AI Aura cho nút Content AI.</p>
+              </div>
+            </div>
+            <div class="btn-row">
                 <span class="btn btn--primary">Lưu</span>
                 <span class="btn">Kiểm tra kết nối đã lưu</span>
                 <span class="status-ok">Kết nối được.</span>
@@ -640,7 +1068,7 @@
     </section>
 
     <section id="product-now" class="screen" role="tabpanel" hidden>
-      <h2 class="screen-title">Sửa sản phẩm — ô AI Aura <span class="badge badge--now">Đã có</span></h2>
+      <h2 class="screen-title">Legacy — meta box sidebar <span class="badge badge--now">Code hiện tại</span></h2>
       <p class="screen-note">Meta box bên phải; chưa có nút chạy skill.</p>
       <div class="frame">
         <div class="frame__chrome">
@@ -674,92 +1102,300 @@
       </div>
     </section>
 
-    <section id="product-future" class="screen" role="tabpanel" hidden>
-      <h2 class="screen-title">Viết mô tả sản phẩm <span class="badge badge--future">Sau</span></h2>
-      <p class="screen-note">Form theo <code>input_fields</code> từ Public API; skill slug cố định trong plugin (ví dụ mô tả WooCommerce).</p>
+
+    <section id="mapping" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Map <code>result.final</code> → WooCommerce <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note">Skill <code>mo-ta-san-pham-seo</code> trả object trong <code>result.final</code>. UI dùng <strong>tên ô Woo</strong>, không hiện tên kỹ thuật cho chủ shop (dev vẫn map đúng key).</p>
+      <div class="card">
+        <table class="mapping-table">
+          <thead>
+            <tr>
+              <th>Key API</th>
+              <th>Nhãn trên UI</th>
+              <th>Điền vào đâu trên WordPress</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>content_html</code></td>
+              <td>Mô tả dài</td>
+              <td>Editor <strong>Mô tả sản phẩm</strong> (tab Mô tả) — <code>post_content</code></td>
+            </tr>
+            <tr>
+              <td><code>short_description_html</code></td>
+              <td>Mô tả ngắn</td>
+              <td>Ô <strong>Mô tả ngắn</strong> trong dữ liệu sản phẩm — <code>post_excerpt</code></td>
+            </tr>
+            <tr>
+              <td><code>seo_title</code></td>
+              <td>Tiêu đề SEO</td>
+              <td>Yoast / Rank Math (nếu có), không nhét vào mô tả dài</td>
+            </tr>
+            <tr>
+              <td><code>meta_description</code></td>
+              <td>Mô tả meta SEO</td>
+              <td>Snippet meta plugin SEO; kèm mock SERP trên modal</td>
+            </tr>
+            <tr>
+              <td><code>source_urls</code>, <code>warnings</code></td>
+              <td>Nguồn &amp; lưu ý</td>
+              <td>Tab riêng — chỉ xem, không tự chèn vào mô tả</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="product-edit" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Trang Sửa sản phẩm <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note">Chỉ <code>post.php?post={id}&amp;action=edit</code>. Meta box sidebar cũ có thể bỏ; nút cạnh editor mô tả dài.</p>
       <div class="frame frame--future">
         <div class="frame__chrome">
           <span class="frame__dots"><i></i><i></i><i></i></span>
-          <span class="frame__url">Sản phẩm › meta box AI Aura (đầy đủ)</span>
+          <span class="frame__url">…/post.php?post=123&amp;action=edit&amp;post_type=product</span>
         </div>
-        <div class="wp-content" style="padding:1.25rem">
-          <div class="product-layout">
-            <div class="editor-placeholder" style="min-height:200px">Editor sản phẩm</div>
-            <div class="metabox metabox--future">
-              <div class="metabox__head">AI Aura</div>
-              <div class="metabox__body">
-                <p style="margin:0 0 0.75rem;font-weight:600">Viết mô tả WooCommerce</p>
-                <div class="field">
-                  <label>Giọng văn</label>
-                  <select disabled><option>Thân thiện</option></select>
-                </div>
-                <div class="field">
-                  <label>Độ dài</label>
-                  <select disabled><option>Trung bình</option></select>
-                </div>
-                <div class="field">
-                  <label>Yêu cầu thêm</label>
-                  <textarea readonly placeholder="Tuỳ chọn, tối đa 500 ký tự"></textarea>
-                </div>
-                <span class="btn btn--primary">Viết mô tả</span>
-                <p class="hint" style="margin-top:0.75rem">Số dư: 120 credit (sau Billing)</p>
+        <div class="wp-shell">
+          <aside class="wp-sidebar" aria-hidden="true">
+            <div class="item item--active">Sản phẩm</div>
+          </aside>
+          <div class="wp-content">
+            <h2>Sửa sản phẩm</h2>
+            <div class="field">
+              <label>Tên sản phẩm</label>
+              <input type="text" value="Huawei Watch GT7 46mm" readonly />
+            </div>
+            <div class="field" style="margin-top:1rem">
+              <label>Mô tả sản phẩm</label>
+              <div class="editor-toolbar">
+                <span class="btn btn--primary editor-toolbar__cta">Content AI</span>
+                <p class="editor-toolbar__hint">
+                  Tạo <strong>mô tả dài</strong>, <strong>mô tả ngắn</strong>, <strong>tiêu đề SEO</strong> và
+                  <strong>mô tả meta</strong> từ link tham khảo (skill mô tả SEO).
+                </p>
               </div>
+              <div class="editor-placeholder" style="min-height:140px">Editor mô tả dài (HTML)…</div>
+              <p class="hint">Mô tả ngắn nằm ở tab Dữ liệu sản phẩm — modal vẫn cho xem trước &amp; điền cả hai.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="running" class="screen" role="tabpanel" hidden>
-      <h2 class="screen-title">Đang chạy skill <span class="badge badge--future">Sau</span></h2>
-      <p class="screen-note">POST <code>aiaura/v1/skills/…/runs</code> rồi poll <code>GET …/runs/{id}</code>. Không chờ request dài.</p>
+    <section id="modal-input" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Modal — bước nhập <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note">Dải <em>bản đồ đích</em> ở đầu modal để user hiểu sẽ gen 4 trường. Form theo <code>input_fields</code> skill.</p>
       <div class="frame frame--future">
-        <div class="wp-content" style="padding:1.25rem">
-          <div class="product-layout">
-            <div class="editor-placeholder">Vẫn sửa được trong lúc chờ</div>
-            <div class="metabox metabox--future">
-              <div class="metabox__head">AI Aura</div>
-              <div class="metabox__body">
-                <p style="margin:0;font-weight:600;color:var(--accent)">◐ Đang viết…</p>
-                <div class="progress" aria-hidden="true"><div class="progress__bar"></div></div>
-                <p class="hint">Đang chạy bước 2 · trạng thái <code>running</code></p>
-                <div class="btn-row">
-                  <span class="btn">Huỷ</span>
-                </div>
-                <p class="hint">Thường 1–3 phút</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="preview" class="screen" role="tabpanel" hidden>
-      <h2 class="screen-title">Xem trước &amp; áp dụng <span class="badge badge--future">Sau</span></h2>
-      <p class="screen-note">Chưa tự lưu sản phẩm — user vẫn bấm Cập nhật như thường.</p>
-      <div class="frame frame--future">
-        <div class="modal-overlay">
-          <div class="modal" role="dialog" aria-labelledby="modal-title">
+        <div class="modal-overlay" style="min-height:520px;padding:1rem">
+          <div class="modal modal--wide" role="dialog">
             <div class="modal__head">
-              <span id="modal-title">Xem trước mô tả AI Aura</span>
+              <span>Content AI — Mô tả &amp; SEO sản phẩm</span>
               <span style="color:var(--muted)">×</span>
             </div>
             <div class="modal__body">
-              <label>Mô tả ngắn</label>
-              <div class="editor-placeholder" style="min-height:3rem;margin-bottom:0.75rem">Áo thun cotton organic, form relaxed…</div>
-              <label>Mô tả dài</label>
-              <div class="editor-placeholder" style="min-height:5rem">…</div>
-              <p class="hint">Credit lần này: 5</p>
+              <p style="margin:0 0 0.5rem;font-size:0.8125rem;color:var(--muted)">Sẽ tạo và cho bạn xem trước, rồi chọn điền vào:</p>
+              <div class="dest-map" aria-hidden="false">
+                <div class="dest-map__item"><strong>Mô tả dài</strong><span>tab Mô tả</span><code>content_html</code></div>
+                <div class="dest-map__item"><strong>Mô tả ngắn</strong><span>WooCommerce</span><code>short_description_html</code></div>
+                <div class="dest-map__item"><strong>Tiêu đề SEO</strong><span>plugin SEO</span><code>seo_title</code></div>
+                <div class="dest-map__item"><strong>Meta SEO</strong><span>snippet</span><code>meta_description</code></div>
+              </div>
+              <div class="field">
+                <label>Tên sản phẩm và phiên bản *</label>
+                <input type="text" value="Huawei Watch GT7 46mm" readonly />
+                <p class="hint">Điền sẵn từ tiêu đề sản phẩm.</p>
+              </div>
+              <div class="field">
+                <label>Độ dài mô tả (từ) *</label>
+                <select><option>800</option><option>500</option><option>1000</option><option>1500</option><option>2000</option></select>
+              </div>
+              <div class="field">
+                <label>Link sản phẩm tham khảo chính *</label>
+                <input type="url" value="https://cellphones.com.vn/dong-ho-thong-minh-huawei-watch-gt7.html" readonly />
+              </div>
+              <p class="hint"><span class="btn btn--link" style="padding:0">+ Thêm link</span> (tối đa 4 link bổ sung)</p>
+              <details class="advanced">
+                <summary>Nâng cao</summary>
+                <div class="field" style="margin-top:0.5rem"><label>Từ khóa chính</label><input type="text" readonly /></div>
+                <div class="field"><label>Khách hàng mục tiêu và giọng văn</label><textarea readonly></textarea></div>
+                <div class="field"><label>Dữ kiện riêng của shop</label><textarea readonly></textarea></div>
+                <div class="field"><label>Yêu cầu thêm</label><textarea readonly placeholder="Tối đa 500 ký tự"></textarea></div>
+              </details>
+              <p class="hint">Chỉ đọc link bạn nhập. Title và meta không được chèn vào HTML mô tả dài.</p>
             </div>
             <div class="modal__foot">
-              <span class="btn">Bỏ</span>
-              <span class="btn">Chỉ mô tả ngắn</span>
-              <span class="btn btn--primary">Áp dụng</span>
+              <span class="btn">Huỷ</span>
+              <span class="btn btn--primary">Tạo nội dung</span>
             </div>
           </div>
         </div>
       </div>
     </section>
+
+    <section id="modal-running" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Modal — đang chạy <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note"><code>POST aiaura/v1/skills/mo-ta-san-pham-seo/runs</code> → poll <code>GET …/runs/{id}</code>. Đóng modal không hủy run.</p>
+      <div class="frame frame--future">
+        <div class="modal-overlay" style="min-height:320px">
+          <div class="modal modal--wide" role="dialog">
+            <div class="modal__head"><span>Content AI — Mô tả &amp; SEO sản phẩm</span><span style="color:var(--muted)">×</span></div>
+            <div class="modal__body">
+              <p style="margin:0;font-weight:600;color:var(--accent)">Đang tạo nội dung…</p>
+              <div class="progress"><div class="progress__bar" style="width:55%"></div></div>
+              <p class="hint">Bước 3 / 5 — Viết nháp · <code>running</code></p>
+              <p class="hint">Bạn có thể đóng cửa sổ; mở lại trang sản phẩm để xem kết quả hoặc tiếp tục chờ.</p>
+            </div>
+            <div class="modal__foot">
+              <span class="btn">Ẩn, chạy nền</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="modal-preview" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Modal — xem trước &amp; điền <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note">Tab theo <strong>đích Woo</strong>. Mỗi khối có nhãn đích + checkbox. Nút chính: <em>Điền đã chọn vào sản phẩm</em> (chưa thay Cập nhật Woo).</p>
+      <div class="frame frame--future">
+        <div class="modal-overlay" style="min-height:640px;padding:0.75rem">
+          <div class="modal modal--preview" role="dialog" id="preview-modal-demo">
+            <div class="modal__head">
+              <span>Content AI — Xem trước</span>
+              <span style="color:var(--muted)">×</span>
+            </div>
+            <div class="modal__body">
+              <p class="hint" style="margin-top:0">Chọn phần nào điền vào sản phẩm. Vẫn cần bấm <strong>Cập nhật</strong> trên Woo để lưu.</p>
+              <div class="modal-tabs" role="tablist" data-preview-tabs>
+                <button type="button" class="is-on" data-pane="pane-long">Mô tả dài</button>
+                <button type="button" data-pane="pane-short">Mô tả ngắn</button>
+                <button type="button" data-pane="pane-seo">SEO</button>
+                <button type="button" data-pane="pane-meta">Nguồn &amp; lưu ý</button>
+              </div>
+              <div id="pane-long" class="modal-pane is-on">
+                <div class="panel-label">
+                  <span class="target">→ Mô tả sản phẩm (tab Mô tả)</span>
+                  <label class="check-row"><input type="checkbox" checked disabled /> Điền</label>
+                </div>
+                <div class="preview-box">
+                  <p>Huawei Watch GT7 46mm là mẫu đồng hồ thông minh có mặt 46 mm…</p>
+                  <h2>Thiết kế 46 mm và màn hình AMOLED</h2>
+                  <h3>Mặt đồng hồ 46 mm cùng vỏ thép không gỉ</h3>
+                  <p>Kích thước mặt, vật liệu vỏ và màn hình…</p>
+                </div>
+                <p class="hint">~820 từ · HTML · không H1</p>
+              </div>
+              <div id="pane-short" class="modal-pane">
+                <div class="panel-label">
+                  <span class="target">→ Mô tả ngắn (WooCommerce)</span>
+                  <label class="check-row"><input type="checkbox" checked disabled /> Điền</label>
+                </div>
+                <div class="preview-box">
+                  <p><strong>Đồng hồ thông minh 46 mm</strong> — AMOLED, GPS, theo dõi vận động; phù hợp người đi làm chạy bộ cuối tuần.</p>
+                </div>
+              </div>
+              <div id="pane-seo" class="modal-pane">
+                <div class="panel-label">
+                  <span class="target">→ Tiêu đề SEO</span>
+                  <label class="check-row"><input type="checkbox" checked disabled /> Điền Yoast/Rank Math</label>
+                </div>
+                <p style="margin:0 0 0.75rem;font-size:0.8125rem">Huawei Watch GT7 46mm: AMOLED, GPS, pin đến 21 ngày <span class="hint">(52 ký tự)</span></p>
+                <div class="panel-label">
+                  <span class="target">→ Mô tả meta SEO</span>
+                  <label class="check-row"><input type="checkbox" checked disabled /> Điền</label>
+                </div>
+                <p style="margin:0;font-size:0.8125rem">Đồng hồ thông minh 46 mm với màn AMOLED, GPS tích hợp… <span class="hint">(138 ký tự)</span></p>
+                <div class="serp-mock" aria-label="Xem trước kết quả tìm kiếm">
+                  <p class="serp-mock__title">Huawei Watch GT7 46mm: AMOLED, GPS, pin đến 21 ngày</p>
+                  <p class="serp-mock__url">shop.example › sản-phẩm › huawei-watch-gt7-46mm</p>
+                  <p class="serp-mock__desc">Đồng hồ thông minh 46 mm với màn AMOLED, GPS tích hợp…</p>
+                </div>
+                <p class="hint">Không thấy plugin SEO → chỉ hiện nút Sao chép.</p>
+              </div>
+              <div id="pane-meta" class="modal-pane">
+                <p style="margin:0 0 0.35rem;font-weight:600;font-size:0.8125rem">Nguồn đã đọc</p>
+                <p class="hint" style="margin:0 0 0.75rem">cellphones.com.vn/…/huawei-watch-gt7.html</p>
+                <p style="margin:0 0 0.35rem;font-weight:600;font-size:0.8125rem">Cảnh báo</p>
+                <ul class="warn-list">
+                  <li>Mức pin 21 ngày chưa có điều kiện thử nghiệm cụ thể.</li>
+                  <li>Tính năng sức khỏe chỉ là ghi nhận, không phải chẩn đoán y tế.</li>
+                </ul>
+                <p class="hint">Không tự chèn vào mô tả sản phẩm.</p>
+              </div>
+            </div>
+            <div class="modal__foot">
+              <span class="btn">Quay lại chỉnh input</span>
+              <span class="btn btn--primary">Điền đã chọn vào sản phẩm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section id="resume" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Mở lại Sửa SP — banner resume <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note">Có dòng table <code>status ∈ {queued,running,succeeded}</code> và user chưa Điền / chưa xóa row. Không cần menu riêng (phần B).</p>
+      <div class="frame frame--future">
+        <div class="frame__chrome"><span class="frame__url">post.php?post=123&amp;action=edit</span></div>
+        <div class="wp-content">
+          <h2>Sửa sản phẩm</h2>
+          <div class="notice-banner">
+            <strong>Content AI: có kết quả chưa điền vào sản phẩm</strong>
+            Skill đã chạy xong (hoặc đang ở bước 4/5). Bạn có thể xem trước và điền mô tả dài, ngắn, SEO.
+            <div class="btn-row">
+              <span class="btn btn--primary">Xem trước và điền</span>
+              <span class="btn">Bỏ run này</span>
+            </div>
+            <p class="hint" style="margin:0.5rem 0 0">Bỏ run → xóa row WP (không xóa run trên AI Aura).</p>
+          </div>
+          <div class="notice-banner notice-banner--warn">
+            <strong>Đang chạy…</strong> Bước 3 / 5 — có thể đóng trang; mở lại để tiếp tục theo dõi.
+            <div class="btn-row"><span class="btn">Mở tiến trình</span></div>
+          </div>
+          <div class="editor-toolbar">
+            <span class="btn btn--primary">Content AI</span>
+            <p class="editor-toolbar__hint">Tạo lại sẽ <strong>ghi đè</strong> run đang lưu trên WP (một active / SP).</p>
+          </div>
+          <div class="editor-placeholder">Editor mô tả dài…</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="post-new" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Thêm sản phẩm mới — không Content AI <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note"><code>post-new.php?post_type=product</code>: không enqueue JS, không nút. Hướng dẫn lưu nháp trước.</p>
+      <div class="frame frame--future">
+        <div class="frame__chrome"><span class="frame__url">post-new.php?post_type=product</span></div>
+        <div class="wp-content">
+          <h2>Thêm sản phẩm mới</h2>
+          <h2 class="inline-muted" style="font-size:1rem;font-weight:400">Content AI chưa khả dụng</h2>
+          <p class="hint">Lưu nháp hoặc xuất bản sản phẩm, sau đó mở <strong>Sửa</strong> để dùng Content AI (mô tả dài, ngắn, SEO từ link tham khảo).</p>
+          <label>Tên sản phẩm</label>
+          <input type="text" value="" placeholder="Nhập tên…" readonly style="margin-bottom:1rem" />
+          <div class="editor-placeholder" style="opacity:0.7">Editor — chưa có nút Content AI</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="spec" class="screen" role="tabpanel" hidden>
+      <h2 class="screen-title">Checklist implement plugin <span class="badge badge--locked">Chốt</span></h2>
+      <p class="screen-note">Dùng khi code; khớp wireframe các tab trên.</p>
+      <div class="card">
+        <ul class="spec-checklist">
+          <li>Migration: table <code>aiaura_runs</code>, unique <code>product_id</code>.</li>
+          <li>Boot product UI: Woo active + screen product + <code>action=edit</code> + status ≠ auto-draft.</li>
+          <li>REST: mọi run gửi <code>product_id</code>; <code>edit_post</code>; proxy Idempotency-Key.</li>
+          <li>POST run: DELETE/REPLACE row cùng product_id → INSERT; gọi API.</li>
+          <li>GET active run cho product khi load edit (nội bộ PHP hoặc REST nhẹ).</li>
+          <li>Poll: cập nhật <code>status</code> trên row.</li>
+          <li>Preview: parse <code>data.result.final</code>; 4 tab UI; sanitize HTML server.</li>
+          <li>Apply: ghi editor + SEO; DELETE row; không <code>wp_update_post</code> tự động (user Cập nhật).</li>
+          <li>Settings: <code>product_skill_slug</code> mặc định <code>mo-ta-san-pham-seo</code>.</li>
+          <li>Không trang admin lịch sử run (B).</li>
+        </ul>
+      </div>
+    </section>
+
 
     <section id="errors" class="screen" role="tabpanel" hidden>
       <h2 class="screen-title">Trạng thái lỗi <span class="badge badge--future">Gợi ý</span></h2>
@@ -798,7 +1434,7 @@
 
     <section id="mobile" class="screen" role="tabpanel" hidden>
       <h2 class="screen-title">Admin trên điện thoại (~390px) <span class="badge badge--future">Sau</span></h2>
-      <p class="screen-note">Meta box full width, dưới tên sản phẩm.</p>
+      <p class="screen-note">Chốt: nút Content AI full width dưới toolbar mô tả; modal full screen gần như desktop. Chỉ trang Sửa.</p>
       <div class="frame frame--future" style="max-width:390px;margin:0 auto">
         <div class="frame__chrome">
           <span class="frame__url">390px</span>
@@ -823,7 +1459,7 @@
   </main>
 
   <footer class="page-foot">
-    wireframe.html — mở trực tiếp trong trình duyệt. Có thể xoá khi không cần.
+    wireframe.html — spec Content AI WooCommerce (đã chốt). Mở file trong trình duyệt. Tab «Checklist dev» cho implement.
   </footer>
 
   <script>
@@ -845,6 +1481,24 @@
       tabs.forEach(function (btn) {
         btn.addEventListener('click', function () {
           show(btn.getAttribute('data-tab'));
+        });
+      });
+
+      document.querySelectorAll('[data-preview-tabs]').forEach(function (bar) {
+        bar.querySelectorAll('button[data-pane]').forEach(function (tabBtn) {
+          tabBtn.addEventListener('click', function () {
+            var paneId = tabBtn.getAttribute('data-pane');
+            var root = tabBtn.closest('.modal');
+            if (!root || !paneId) {
+              return;
+            }
+            bar.querySelectorAll('button').forEach(function (b) {
+              b.classList.toggle('is-on', b === tabBtn);
+            });
+            root.querySelectorAll('.modal-pane').forEach(function (pane) {
+              pane.classList.toggle('is-on', pane.id === paneId);
+            });
+          });
         });
       });
     })();
