@@ -58,7 +58,11 @@ Header `Update URI` trỏ tới repo GitHub. WordPress thấy host `github.com` 
 https://api.github.com/repos/giangittb112000/Aiaura-Wordpress/releases/latest
 ```
 
-File zip nằm ở `browser_download_url` của asset `aiaura.zip`.
+File zip nằm ở `browser_download_url` của asset `aiaura.zip`, đúng repo và tag phát hành. Không nhận bản draft/prerelease.
+
+Trang **AI Aura → Cập nhật plugin** hiển thị phiên bản đang dùng. Bấm **Kiểm tra cập nhật** để bỏ cache và hỏi GitHub ngay; có bản mới sẽ hiện **Cập nhật ngay**, dùng màn hình cài đặt chuẩn của WordPress. Kiểm tra không tự cài và không cần API key. Nếu GitHub lỗi, giao diện báo lỗi để thử lại.
+
+Tự động cập nhật AI Aura được bật một lần khi quản trị viên có quyền cập nhật plugin mở trang quản trị sau khi cài/nâng cấp. Sau đó có thể bật/tắt ngay trong trang AI Aura hoặc danh sách Plugin; lựa chọn tắt được giữ nguyên. Chỉ cấu hình AI Aura, giữ nguyên lựa chọn của plugin khác. WordPress kiểm tra và cài theo lịch của website (WP-Cron và quyền ghi file/thiết lập hosting); không có push hoặc cam kết cập nhật ngay khi phát hành. Quyền `update_plugins` và nonce WordPress bảo vệ các thao tác kiểm tra, bật/tắt và cài đặt.
 
 Khi phát hành: tăng `Version` trong `aiaura.php` và `AIAURA_VERSION`, merge `main`, tag `vX.Y.Z` trùng số version, push tag. Trong zip, thư mục gốc là `aiaura`.
 
@@ -69,6 +73,7 @@ Workflow dùng Node.js 22 và esbuild `0.28.2` để minify các file JS/CSS tro
 - UI: chạy HTTP server ở thư mục plugin, mở `tests/product-admin.html`. Harness chạy mã JS thật trong iframe, giả lập REST và thời gian polling; kết quả ở trang và `window.testResults`. Bao phủ XSS, schema input, idempotency, giới hạn retry, run lỗi, tải lại kết quả và apply. Không gọi AI.
 - Tích hợp: **chỉ dùng database WordPress/WooCommerce riêng cho test**, bật hai plugin và tạo admin `review`, rồi chạy `wp eval-file wp-content/plugins/aiaura/tests/wordpress.php`. Test dùng `wpdb`, REST, `wp_kses` và sản phẩm WooCommerce thật; HTTP tới AI Aura được mock. Bao phủ ghi đồng thời qua hai kết nối DB, lỗi ghi, phục hồi idempotency, quyền và con trỏ run cũ. Không chạy file này trên database khách hàng.
 - Lưu cấu hình/cache: trên WordPress test có admin `review`, chạy `wp eval-file wp-content/plugins/aiaura/tests/settings-wordpress.php`. Kiểm tra lưu key lần đầu, đọc lại ngay sau khi tắt autoload, giữ/xoá/lưu lại key và không ảnh hưởng các cache khác. Dùng key giả, không gọi API. Khi ghi cấu hình, plugin chỉ xoá cache của option AI Aura để tránh đọc lại key rỗng trên persistent object cache.
+- Cập nhật: trên WordPress test có admin `review`, chạy `wp eval-file wp-content/plugins/aiaura/tests/updates-wordpress.php`. Dùng metadata GitHub giả để kiểm tra nhận diện bản mới, bỏ cache khi bấm kiểm tra, quyền, giao diện, nguồn ZIP và giữ lựa chọn auto-update. Không tải/cài bản plugin mới.
 - File `tests/` được loại khỏi zip phát hành. Harness chưa thay thế kiểm thử TinyMCE, Yoast/Rank Math và nonce đăng nhập trên staging.
 
 ## Kiểm thử thủ công (staging)

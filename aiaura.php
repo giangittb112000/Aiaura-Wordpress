@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AI Aura
  * Description:       Kết nối WordPress và WooCommerce với các skill AI của AI Aura.
- * Version:           0.1.1
+ * Version:           0.1.2
  * Update URI:        https://github.com/giangittb112000/Aiaura-Wordpress
  * Requires at least: 6.4
  * Requires PHP:      8.1
@@ -15,7 +15,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AIAURA_VERSION', '0.1.1' );
+define( 'AIAURA_VERSION', '0.1.2' );
 define( 'AIAURA_FILE', __FILE__ );
 define( 'AIAURA_PATH', plugin_dir_path( __FILE__ ) );
 define( 'AIAURA_URL', plugin_dir_url( __FILE__ ) );

@@ -308,6 +308,7 @@ class Settings {
 		echo '<p class="aiaura-lead">' . esc_html__( 'Kết nối site WordPress với tài khoản AI Aura. Prompt và skill không nằm trong plugin.', 'aiaura' ) . '</p>';
 
 		$this->render_status( $configured );
+		( new Updates() )->render_panel();
 
 		echo '<div class="aiaura-setup card">';
 		echo '<h2 class="aiaura-setup__title">' . esc_html__( 'Lấy API key', 'aiaura' ) . '</h2>';

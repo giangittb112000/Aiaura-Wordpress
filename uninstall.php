@@ -28,6 +28,11 @@ function aiaura_drop_tables() {
 	$wpdb->query( 'DROP TABLE IF EXISTS ' . $table );
 }
 
+delete_site_option( 'aiaura_auto_updates_initialized' );
+$aiaura_file = plugin_basename( __DIR__ . '/aiaura.php' );
+$aiaura_auto = (array) get_site_option( 'auto_update_plugins', array() );
+update_site_option( 'auto_update_plugins', array_values( array_diff( $aiaura_auto, array( $aiaura_file ) ) ) );
+
 if ( is_multisite() ) {
 	$aiaura_site_ids = get_sites(
 		array(
