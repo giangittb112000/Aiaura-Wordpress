@@ -68,6 +68,7 @@ Workflow dùng Node.js 22 và esbuild `0.28.2` để minify các file JS/CSS tro
 
 - UI: chạy HTTP server ở thư mục plugin, mở `tests/product-admin.html`. Harness chạy mã JS thật trong iframe, giả lập REST và thời gian polling; kết quả ở trang và `window.testResults`. Bao phủ XSS, schema input, idempotency, giới hạn retry, run lỗi, tải lại kết quả và apply. Không gọi AI.
 - Tích hợp: **chỉ dùng database WordPress/WooCommerce riêng cho test**, bật hai plugin và tạo admin `review`, rồi chạy `wp eval-file wp-content/plugins/aiaura/tests/wordpress.php`. Test dùng `wpdb`, REST, `wp_kses` và sản phẩm WooCommerce thật; HTTP tới AI Aura được mock. Bao phủ ghi đồng thời qua hai kết nối DB, lỗi ghi, phục hồi idempotency, quyền và con trỏ run cũ. Không chạy file này trên database khách hàng.
+- Lưu cấu hình/cache: trên WordPress test có admin `review`, chạy `wp eval-file wp-content/plugins/aiaura/tests/settings-wordpress.php`. Kiểm tra lưu key lần đầu, đọc lại ngay sau khi tắt autoload, giữ/xoá/lưu lại key và không ảnh hưởng các cache khác. Dùng key giả, không gọi API. Khi ghi cấu hình, plugin chỉ xoá cache của option AI Aura để tránh đọc lại key rỗng trên persistent object cache.
 - File `tests/` được loại khỏi zip phát hành. Harness chưa thay thế kiểm thử TinyMCE, Yoast/Rank Math và nonce đăng nhập trên staging.
 
 ## Kiểm thử thủ công (staging)

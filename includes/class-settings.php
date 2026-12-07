@@ -34,6 +34,8 @@ class Settings {
 		if ( function_exists( 'wp_set_option_autoload' ) ) {
 			wp_set_option_autoload( AIAURA_OPTION, false );
 		}
+		// Switching off autoload can expose the old individual cache after the first save.
+		wp_cache_delete( AIAURA_OPTION, 'options' );
 	}
 
 	/**
